@@ -1,0 +1,194 @@
+uniform float2 resolution;
+uniform float time;
+uniform float seed;
+uniform float previousSeed;
+uniform float scene;
+uniform float previousScene;
+uniform float dissolve;
+uniform float bass;
+uniform float mid;
+uniform float treble;
+uniform float energy;
+uniform float pulse;
+uniform float flash;
+uniform float motion;
+uniform float overlay;
+uniform float opacity;
+uniform float variant;
+uniform float3 ink;
+uniform float3 accent;
+uniform float3 lightColor;
+
+const float PI = 3.14159265;
+
+float2 turn(float2 p, float a) {
+    float c = cos(a), s = sin(a);
+    return float2(c*p.x - s*p.y, s*p.x + c*p.y);
+}
+
+float hash(float2 p) {
+    float3 h = fract(float3(p.xyx) * .1031);
+    h += dot(h, h.yzx + 33.33);
+    return fract((h.x+h.y)*h.z);
+}
+
+float noise(float2 p) {
+    float2 i = floor(p), f = fract(p);
+    f = f*f*(3.0-2.0*f);
+    return mix(mix(hash(i), hash(i+float2(1,0)), f.x),
+               mix(hash(i+float2(0,1)), hash(i+float2(1,1)), f.x), f.y);
+}
+
+float angle(float2 p) {
+    float a = atan(p.y / max(abs(p.x), .00001));
+    return p.x >= 0.0 ? a : (p.y >= 0.0 ? PI : -PI) - a;
+}
+
+float ease(float lo, float hi, float value) {
+    float t = clamp((value-lo)/(hi-lo), 0.0, 1.0);
+    return t*t*(3.0-2.0*t);
+}
+
+float soft(float value, float width) {
+    return exp(-abs(value) / width);
+}
+
+float3 corona(float2 p, float t, float key, float split) {
+    float2 center = float2(.10*sin(key*9.0) + variant*.05, .035*cos(key*12.0));
+    p -= center;
+    p = turn(p, -.22 + .24*sin(key*11.0));
+    float radius = length(p);
+    float a = angle(p);
+    float edge = .465 + .018*sin(t*.7 + key*5.3) + .031*bass + .022*pulse;
+    float angular = sin(a*3.0+t*.4)*.008 + cos(a*7.0-t*.55)*.004;
+    float d = radius - edge + angular;
+    float side = .35 + .65*pow(.5 + .5*cos(a - 4.1 - t*.19), 3.0);
+    float storm = sin(a*6.0 + t*.33 + key*13.0 + radius*9.0) * .47
+                + sin(a*13.0 - t*.61 + radius*22.0) * .23;
+    float curls = sin(a*21.0 + radius*29.0 + storm*4.0 + t*.35);
+    float lace = pow(.5 + .5*curls, 4.0);
+    float flare = soft(d,.105) * side * (0.24 + lace*.76);
+    float glow = soft(d,.056) * side;
+    float line = soft(d - split, .004 + .002*energy);
+    float filaments = 0.0;
+    for (int i = 0; i < 4; ++i) {
+        float layer = float(i);
+        float wobble = sin(a*(3.0+layer) + storm*2.1 + layer*1.8 + t*.28);
+        float ridge = d - .022 - .031*layer - wobble*(.012+.007*layer);
+        filaments += soft(ridge,.0029)*(.46-layer*.07)*(0.16+.84*pow(.5+.5*sin(a*4.0+layer*2.3+t*.52),2.0));
+    }
+    float shadow = ease(-.055,.018,d);
+    float behind = exp(-dot(p-float2(.13,-.21),p-float2(.13,-.21))*.88);
+    float rib = pow(.5+.5*sin(5.0*p.x-10.0*p.y + sin(p.x*5.0+t*.31)*2.0 + key*11.0),7.0);
+    float taper = exp(-abs(p.y+.31*p.x)*2.6);
+    float3 col = ink * (.085 + behind * .19 + rib*taper*.16*shadow);
+    col *= mix(.18, 1.0, shadow);
+    col += accent * (flare*(.30+energy*.24)+glow*.25+filaments*.43);
+    col += lightColor * (line*side*(.78+bass*.2)+glow*.13+filaments*side*.18);
+    col += lightColor * flash * soft(d,.22)*.29;
+    return col;
+}
+
+float3 tides(float2 p, float t, float key, float split) {
+    p = turn(p, .16 + .16*cos(key*14.0));
+    float shift = sin(p.x*1.8 + t*.36 + key*7.0)*.20 + sin(p.x*3.9-t*.37)*.071;
+    float funnel = exp(-abs(p.x-.15*sin(key*9.0))*.74);
+    float3 col = ink * (.09 + .25*exp(-dot(p,p)*.92));
+    for (int i = 0; i < 5; ++i) {
+        float layer = float(i);
+        float y = (layer-2.1)*.19;
+        float strand = p.y - y - shift + sin(p.x*(1.9+.55*layer)+layer*.9+t*(.29+.04*layer))*(.083+.02*layer);
+        strand += sin(p.x*6.7 + t*.49 + layer) * (.020 + .021*mid);
+        float band = soft(strand - split, .065 + .020*bass);
+        float satin = soft(strand - .022*sin(p.x*3.6+layer+t), .013 + .007*treble);
+        float thread = pow(.5+.5*cos(strand*147.0+sin(p.x*4.3+layer+t*.6)*2.4), 8.0);
+        float highlight = .38+.62*pow(.5+.5*sin(p.x*1.8+layer*1.34-t*.71+key*8.0),2.0);
+        col += mix(ink,accent,.38+.10*layer)*band*(.28+funnel*.39);
+        col += lightColor * highlight*funnel*(satin*(.28+.27*energy)+thread*band*.10);
+        col += lightColor * flash * band*.12;
+    }
+    return col;
+}
+
+float3 prism(float2 p, float t, float key, float split) {
+    p = turn(p, .45*sin(key*20.0) + .18*sin(t*.21));
+    float2 q = p + float2(.09*sin(t*.21),-.04);
+    float radius = length(q);
+    float a = angle(q);
+    float fold = abs(fract(a/1.0472 + .5)-.5)*1.0472;
+    float hexagon = radius*cos(fold);
+    float3 col = ink * (.075 + .22*exp(-radius*1.4));
+    float facets = pow(.5+.5*cos(a*6.0-t*.67+radius*10.0),4.0);
+    for (int i = 0; i < 4; ++i) {
+        float layer = float(i);
+        float d = hexagon - .24 - .199*layer - .04*sin(t*.49-layer*.67) - bass*.023;
+        float blade = .28 + .72*pow(.5+.5*sin(a*4.0 + key*13.0 + t*.76-layer*.85), 3.0);
+        float needle = soft(d, .0042 + .003*treble);
+        float echo = soft(d-.017-split, .0065);
+        float fog = soft(d,.095);
+        col += accent * (fog*.24 + echo*.17) * blade;
+        col += lightColor * blade * (needle*.69+fog*facets*.14+flash*fog*.12);
+    }
+    col += accent * pow(.5+.5*cos(a*9.0*sin(key*9.0)+radius*11.0),16.0)*exp(-radius*2.5)*.22;
+    return col;
+}
+
+float3 orbit(float2 p, float t, float key, float split) {
+    p = turn(p,-.59+.42*cos(key*12.0));
+    float radius = length(p);
+    float3 col = ink * (.06 + .30*exp(-dot(p,p)*1.3));
+    for (int i = 0; i < 4; ++i) {
+        float layer = float(i);
+        float2 q = turn(p,.34*layer + .12*sin(t*.25+layer)) 
+            - float2(.19*sin(layer*1.27+t*.39+key*11.0),.09*cos(layer*1.9-t*.29));
+        float ellipse = length(q*float2(1.0,1.8+.20*layer));
+        float a = angle(q);
+        float size = .52 + layer*.18 + bass*.037;
+        float d = ellipse - size + .037*sin(a*5.0 + t*.49 + layer);
+        float bead = pow(.5+.5*cos(a-t*(.38+layer*.08)-layer*2.3), 22.0);
+        float segment = .27 + .73*pow(.5+.5*sin(a*2.0+layer*.6+t*.49),3.0);
+        col += accent * (soft(d,.095)*.17+soft(d-split-.021,.015)*.18)*segment;
+        col += lightColor * (soft(d,.0035)*(.29+.57*bead)*segment+soft(d,.051)*bead*.32);
+        col += lightColor * flash * soft(d,.082)*.09;
+    }
+    col += accent * soft(radius-.022,.04)*(.35 + treble*.46);
+    return col;
+}
+
+float3 artwork(float2 p, float t, float theme, float key, float split) {
+    if (theme < .5) return corona(p,t,key,split);
+    if (theme < 1.5) return tides(p,t,key,split);
+    if (theme < 2.5) return prism(p,t,key,split);
+    return orbit(p,t,key,split);
+}
+
+half4 main(float2 frag) {
+    float2 uv = frag / resolution;
+    float2 p = (frag*2.0-resolution)/resolution.y;
+    float t = time*.58;
+    float slice = floor(uv.y*(16.0+energy*14.0));
+    float rupture = (hash(float2(slice, floor(time*11.0))) > .77 ? 1.0 : 0.0) * flash * motion;
+    float splice = (hash(float2(slice, floor(seed*80.0))) > .79 ? .11 : 0.0)
+        * dissolve*(1.0-dissolve)*4.0*motion;
+    p.x += (rupture + splice) * (hash(float2(slice,71))- .5)*.09;
+    p += sin(p.yx*float2(2.28,2.72) + t*.48 + seed*13.0) * (.018+mid*.019) * motion;
+    float split = .004 + rupture*.042 + splice*.012;
+    float3 col = artwork(p,t,scene,seed,split);
+    if (dissolve < .998) {
+        float3 previous = artwork(p,t,previousScene,previousSeed,split);
+        col = mix(previous,col,dissolve);
+    }
+    float2 grainPos = (frag + floor(time*18.0)*float2(13,7));
+    float grain = hash(grainPos);
+    float horizon = exp(-abs(p.y+.34)*3.0);
+    float mist = noise(p*3.0+float2(t*.11,seed*7.0))*noise(p*6.0-float2(0,t*.13));
+    col += ink * (.10 + .14*mist + .09*horizon);
+    col += accent * pulse * (.016 + .034*mist);
+    float matte = clamp(1.08-dot(uv-.5,uv-.5)*1.24,.30,1.0);
+    col *= matte * (.97 + (grain - .5)*.095);
+    col = 1.0-exp(-col*1.82);
+    float luminance = max(max(col.r,col.g),col.b);
+    float alpha = opacity * (.045 + ease(.115,.78,luminance)*.78);
+    float3 overlayColor = min(col*1.35 + .032,1.0);
+    return half4(mix(col, overlayColor*alpha, overlay), mix(1.0,alpha,overlay));
+}

@@ -1,0 +1,13 @@
+MusicScape source
+=================
+
+Use the .NET 8 SDK to run Build.ps1 in PowerShell. It restores the pinned
+dependencies and publishes a self-contained Windows executable. To target an
+ARM PC, run Build.ps1 -Architecture win-arm64.
+
+The application uses WASAPI loopback through NAudio, Windows global media
+sessions, and an Avalonia interface. Skia renders the fullscreen and settings
+visuals with GPU acceleration when available. The layered desktop overlay
+uses a separate software renderer with per-pixel transparency.
+
+Third-party license and attribution text is included in the Licenses folder.

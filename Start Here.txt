@@ -1,0 +1,42 @@
+MusicScape for Windows 11
+=========================
+
+Extract this ZIP and double-click MusicScape.exe. The portable app includes its
+runtime and opens from a standard Windows account. Use the x64 ZIP on most Intel and AMD PCs. Use the ARM64 ZIP on a
+Windows PC with an ARM processor.
+
+1. Play music in the player, browser, or app you normally use.
+2. Open MusicScape and press Ctrl + Alt + M, or click Start visuals.
+3. Press Ctrl + Alt + M again to stop the visuals. Ctrl + Alt + Esc exits
+   MusicScape immediately. Esc also stops focused fullscreen visuals.
+
+Fullscreen covers the selected displays. Overlay leaves your desktop visible
+and passes mouse input through to your apps. Use Settings to choose all displays
+or the primary display. Lyrics and song titles appear on the primary display.
+Open Settings from the MusicScape icon in the notification area, or open the
+EXE again. Click Preview for a silent demo with a simulated backing track.
+
+The default playback device is captured while live visuals are enabled. The
+app follows changes to that device. Apps that play to a different output
+device need to be routed to the Windows default device for their sound to
+drive the scene. MusicScape analyzes audio locally in memory.
+
+Lyrics
+------
+Use synchronized .lrc files you are authorized to use. In Settings, choose a
+folder with files named Artist - Title.lrc or Title.lrc. Or use Link .lrc
+while a song is detected to associate a specific file. Windows media sessions
+supply title and playback time when the player shares them. Lyrics use line
+timestamps. The global lyrics offset can move the captions earlier (positive)
+or later (negative). MusicScape reads lyrics from the files you select.
+
+Comfort and performance
+-----------------------
+Rapid flashing starts disabled. Flash intensity at 0% removes the pulse and
+flash accents. Reduced motion slows animation and suppresses rapid flashing.
+Fullscreen uses graphics acceleration when available. The click-through
+overlay uses a software compositor and runs at up to 30 frames per second.
+
+If a shortcut is taken by another app, MusicScape reports it in Settings.
+The tray menu can also start or stop the visuals. Settings and diagnostics
+are saved under %LOCALAPPDATA%\MusicScape.

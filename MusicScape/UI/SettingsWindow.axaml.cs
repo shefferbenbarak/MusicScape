@@ -130,8 +130,8 @@ internal sealed partial class SettingsWindow : Window
         StartLabel.Text = active ? "Stop visuals" : "Start visuals";
         FooterStatus.Text = demo ? "SILENT PREVIEW" : active ? "VISUALS ON" : "VISUALS OFF";
         LyricsStatus.Text = !Preferences.ShowLyrics ? "Animated lyrics are off."
-            : Preferences.LyricsDirectory is null && (current is null || !Preferences.LinkedLyrics.ContainsKey(current.Key))
-                ? "Choose a folder of timestamped .lrc files."
+            : current is null
+                ? "Automatic lookup starts when a song is detected; manual .lrc files remain supported."
                 : lyricsStatus;
         UpdateLyricsActions();
     }
@@ -195,3 +195,4 @@ internal sealed partial class SettingsWindow : Window
         Commit(Preferences with { LinkedLyrics = links });
     }
 }
+

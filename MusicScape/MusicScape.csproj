@@ -9,7 +9,7 @@
     <Nullable>enable</Nullable>
     <ApplicationIcon>Assets/MusicScape.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Product>MusicScape</Product>
     <Description>A real-time music experience for the Windows desktop.</Description>
     <NuGetAudit>true</NuGetAudit>
@@ -22,3 +22,4 @@
     <AvaloniaResource Include="Assets/**" />
   </ItemGroup>
 </Project>
+

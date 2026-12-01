@@ -23,12 +23,20 @@ drive the scene. MusicScape analyzes audio locally in memory.
 
 Lyrics
 ------
-Use synchronized .lrc files you are authorized to use. In Settings, choose a
-folder with files named Artist - Title.lrc or Title.lrc. Or use Link .lrc
-while a song is detected to associate a specific file. Windows media sessions
-supply title and playback time when the player shares them. Lyrics use line
-timestamps. The global lyrics offset can move the captions earlier (positive)
-or later (negative). MusicScape reads lyrics from the files you select.
+When a song is detected, MusicScape automatically looks for synchronized
+lyrics using the artist, title, and duration from the Windows media session.
+The online lookup uses LRCLIB's public API, identifies MusicScape, throttles
+requests, and continues without lyrics if the provider is unavailable or has
+no synchronized result. Online lyrics are kept in memory for the current
+session only; no persistent online lyric archive is created. Use online lyrics
+only where your use is authorized and follow the provider's current terms.
+
+Manual fallback remains available. In Settings, choose a folder with files
+named Artist - Title.lrc or Title.lrc, or use Link .lrc while a song is
+detected to associate a specific file. A matching manual file takes precedence
+over the online lookup. Windows media sessions supply title and playback time
+when the player shares them. Lyrics use line timestamps. The global lyrics
+offset can move the captions earlier (positive) or later (negative).
 
 Comfort and performance
 -----------------------
@@ -40,3 +48,4 @@ overlay uses a software compositor and runs at up to 30 frames per second.
 If a shortcut is taken by another app, MusicScape reports it in Settings.
 The tray menu can also start or stop the visuals. Settings and diagnostics
 are saved under %LOCALAPPDATA%\MusicScape.
+

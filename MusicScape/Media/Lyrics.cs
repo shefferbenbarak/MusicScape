@@ -1,3 +1,6 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Text.Json;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -68,50 +71,94 @@ internal sealed partial class LyricSheet
 internal sealed class LyricsSource
 {
     private Track? track;
+    private string? trackIdentity;
     private string? directory, linkedPath;
     private Task<LyricsResult>? pending;
+    private CancellationTokenSource? pendingCancellation;
     private LyricsResult? result;
     public string Status => pending is not null ? "Looking for synchronized lyrics"
         : result?.Status ?? "Waiting for a track";
     public LyricSheet? Sheet => result?.Sheet;
+    public string? Attribution => result?.Attribution;
 
     public void Update(Track? current, Settings settings)
     {
         var path = current is null ? null : settings.LinkedLyrics.GetValueOrDefault(current.Key);
         var folder = settings.ShowLyrics ? settings.LyricsDirectory : null;
-        if (track?.Key != current?.Key || directory != folder || linkedPath != path)
+        if (trackIdentity != current?.Identity || directory != folder || linkedPath != path)
         {
+            CancelPending();
             track = current;
+            trackIdentity = current?.Identity;
             directory = folder;
             linkedPath = path;
-            pending = null;
             result = null;
-            if (current is not null && settings.ShowLyrics && (folder is not null || path is not null))
-                pending = Task.Run(() => Load(current, folder, path));
+            if (current is not null && settings.ShowLyrics)
+            {
+                var cancellation = new CancellationTokenSource();
+                pendingCancellation = cancellation;
+                pending = Task.Run(() => LoadAsync(current, folder, path, cancellation.Token), cancellation.Token);
+            }
         }
         if (!settings.ShowLyrics)
         {
-            pending = null;
+            CancelPending();
             result = null;
             track = null;
+            trackIdentity = null;
             return;
         }
         if (pending is { IsCompletedSuccessfully: true })
         {
             result = pending.Result;
             pending = null;
+            pendingCancellation?.Dispose();
+            pendingCancellation = null;
+        }
+        else if (pending is { IsCanceled: true })
+        {
+            pending = null;
+            pendingCancellation?.Dispose();
+            pendingCancellation = null;
         }
         else if (pending is { IsFaulted: true })
         {
             AppLog.Write("Reading lyrics", pending.Exception!);
             result = new LyricsResult(null, "Could not read synchronized lyrics");
             pending = null;
+            pendingCancellation?.Dispose();
+            pendingCancellation = null;
         }
     }
 
-    public void Refresh() => track = null;
+    public void Refresh()
+    {
+        CancelPending();
+        track = null;
+        trackIdentity = null;
+    }
 
-    private static LyricsResult Load(Track track, string? folder, string? path)
+    private void CancelPending()
+    {
+        pendingCancellation?.Cancel();
+        pendingCancellation?.Dispose();
+        pendingCancellation = null;
+        pending = null;
+    }
+
+    private static async Task<LyricsResult> LoadAsync(Track track, string? folder, string? path,
+        CancellationToken cancellationToken)
+    {
+        var manual = LoadManual(track, folder, path);
+        if (path is not null || manual.Sheet is not null)
+            return manual;
+
+        var online = await OnlineLyricsProvider.FetchAsync(track, cancellationToken);
+        var onlineResult = new LyricsResult(online.Sheet, online.Status, online.Attribution);
+        return online.Sheet is not null || manual.Status == "No matching .lrc file" ? onlineResult : manual;
+    }
+
+    private static LyricsResult LoadManual(Track track, string? folder, string? path)
     {
         try
         {
@@ -146,5 +193,147 @@ internal sealed class LyricsSource
         return matches.Length == 1 ? matches[0] : null;
     }
 
-    private sealed record LyricsResult(LyricSheet? Sheet, string Status);
+    private sealed record LyricsResult(LyricSheet? Sheet, string Status, string? Attribution = null);
 }
+
+internal static class OnlineLyricsProvider
+{
+    private const string ProviderName = "LRCLIB";
+    private const string ProviderUrl = "https://lrclib.net";
+    private static readonly HttpClient Client = CreateClient();
+    private static readonly SemaphoreSlim RequestGate = new(1, 1);
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web)
+    {
+        PropertyNameCaseInsensitive = true
+    };
+    private static readonly object CacheGate = new();
+    private static readonly Dictionary<string, CachedLyrics> MemoryCache = new(StringComparer.Ordinal);
+    private static DateTimeOffset nextRequest = DateTimeOffset.MinValue;
+    private static DateTimeOffset blockedUntil = DateTimeOffset.MinValue;
+
+    public static async Task<(LyricSheet? Sheet, string Status, string? Attribution)> FetchAsync(
+        Track track, CancellationToken cancellationToken)
+    {
+        if (string.IsNullOrWhiteSpace(track.Title) || string.IsNullOrWhiteSpace(track.Artist))
+            return (null, "Artist and title are needed for automatic lyrics", null);
+
+        var cacheKey = track.Key + "|" + Math.Round(track.Duration, 0).ToString(CultureInfo.InvariantCulture);
+        if (TryGetCached(cacheKey, out var cached))
+            return (cached.Sheet, cached.Status, cached.Attribution);
+
+        try
+        {
+            await RequestGate.WaitAsync(cancellationToken);
+            try
+            {
+                var now = DateTimeOffset.UtcNow;
+                var wait = blockedUntil - now;
+                if (wait > TimeSpan.Zero)
+                    return (null, "Automatic lyrics are temporarily rate limited", null);
+
+                wait = nextRequest - now;
+                if (wait > TimeSpan.Zero)
+                    await Task.Delay(wait, cancellationToken);
+
+                var query = $"api/get?artist_name={Uri.EscapeDataString(track.Artist)}" +
+                    $"&track_name={Uri.EscapeDataString(track.Title)}";
+                if (track.Duration is > 1 and <= 3600)
+                    query += $"&duration={Math.Round(track.Duration, MidpointRounding.AwayFromZero):0}";
+
+                using var response = await Client.GetAsync(query, HttpCompletionOption.ResponseHeadersRead,
+                    cancellationToken);
+                nextRequest = DateTimeOffset.UtcNow.AddMilliseconds(350);
+
+                if (response.StatusCode is HttpStatusCode.NotFound)
+                    return (null, "No synchronized lyrics found online", null);
+                if (response.StatusCode is HttpStatusCode.TooManyRequests or HttpStatusCode.ServiceUnavailable)
+                {
+                    blockedUntil = DateTimeOffset.UtcNow + RetryAfter(response);
+                    return (null, "Automatic lyrics are temporarily rate limited", null);
+                }
+                if (!response.IsSuccessStatusCode)
+                    return (null, "Automatic lyrics are unavailable", null);
+                if (!string.Equals(response.Content.Headers.ContentType?.MediaType, "application/json",
+                    StringComparison.OrdinalIgnoreCase))
+                    return (null, "Automatic lyrics returned an unsupported response", null);
+
+                var record = await JsonSerializer.DeserializeAsync<ProviderRecord>(
+                    await response.Content.ReadAsStreamAsync(cancellationToken), Json, cancellationToken);
+                if (string.IsNullOrWhiteSpace(record?.SyncedLyrics))
+                    return (null, "No synchronized lyrics found online", null);
+
+                var sheet = LyricSheet.Parse(record.SyncedLyrics);
+                if (!sheet.Cues.Any(cue => cue.Text.Length > 0))
+                    return (null, "No synchronized lyrics found online", null);
+
+                var status = $"Synchronized lyrics ready · {ProviderName}";
+                var attribution = $"Lyrics from {ProviderName} · {ProviderUrl}";
+                PutCached(cacheKey, new CachedLyrics(sheet, status, attribution,
+                    DateTimeOffset.UtcNow.AddMinutes(15)));
+                return (sheet, status, attribution);
+            }
+            finally
+            {
+                RequestGate.Release();
+            }
+        }
+        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        {
+            return (null, "Automatic lyrics search cancelled", null);
+        }
+        catch (Exception ex)
+        {
+            AppLog.Write("Automatic lyrics", ex);
+            return (null, "Automatic lyrics are unavailable", null);
+        }
+    }
+
+    private static HttpClient CreateClient()
+    {
+        var client = new HttpClient
+        {
+            BaseAddress = new Uri(ProviderUrl + "/"),
+            Timeout = TimeSpan.FromSeconds(8)
+        };
+        client.DefaultRequestHeaders.UserAgent.ParseAdd(
+            "MusicScape/1.1 (https://github.com/shefferbenbarak/MusicScape)");
+        return client;
+    }
+
+    private static TimeSpan RetryAfter(HttpResponseMessage response)
+    {
+        var retry = response.Headers.RetryAfter;
+        if (retry?.Delta is { } delta)
+            return delta + TimeSpan.FromMilliseconds(Random.Shared.Next(0, 250));
+        if (retry?.Date is { } date)
+            return TimeSpan.FromMilliseconds(Math.Max(1000, (date - DateTimeOffset.UtcNow).TotalMilliseconds));
+        return TimeSpan.FromSeconds(5);
+    }
+
+    private static bool TryGetCached(string key, out CachedLyrics cached)
+    {
+        lock (CacheGate)
+        {
+            if (MemoryCache.TryGetValue(key, out cached!) && cached.Expires > DateTimeOffset.UtcNow)
+                return true;
+            MemoryCache.Remove(key);
+            cached = null!;
+            return false;
+        }
+    }
+
+    private static void PutCached(string key, CachedLyrics cached)
+    {
+        lock (CacheGate)
+        {
+            MemoryCache[key] = cached;
+            if (MemoryCache.Count <= 64) return;
+            foreach (var old in MemoryCache.OrderBy(entry => entry.Value.Expires).Take(MemoryCache.Count - 64).ToArray())
+                MemoryCache.Remove(old.Key);
+        }
+    }
+
+    private sealed record ProviderRecord(string? SyncedLyrics);
+    private sealed record CachedLyrics(LyricSheet Sheet, string Status, string Attribution, DateTimeOffset Expires);
+}
+

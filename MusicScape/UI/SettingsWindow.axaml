@@ -191,7 +191,7 @@
               <TextBlock Grid.Row="1" Text="Show song titles" FontSize="12" VerticalAlignment="Center" />
               <ToggleSwitch x:Name="TitleSwitch" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Show song titles" />
             </Grid>
-            <TextBlock x:Name="LyricsStatus" Text="Choose a folder of timestamped .lrc files."
+            <TextBlock x:Name="LyricsStatus" Text="Automatic lookup starts when a song is detected; manual .lrc files remain supported."
                        Classes="muted" FontSize="11" TextWrapping="Wrap" />
             <WrapPanel ItemSpacing="6" LineSpacing="6">
               <Button x:Name="FolderButton" Classes="quiet" Content="Choose folder" Padding="9,6" FontSize="11" />
@@ -228,3 +228,4 @@
     </Grid>
   </Grid>
 </Window>
+

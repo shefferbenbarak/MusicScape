@@ -10,4 +10,14 @@ sessions, and an Avalonia interface. Skia renders the fullscreen and settings
 visuals with GPU acceleration when available. The layered desktop overlay
 uses a separate software renderer with per-pixel transparency.
 
+When animated lyrics are enabled, MusicScape first honors a matching manually
+linked or folder-based .lrc file. If none is available, it queries LRCLIB with
+the detected artist, title, and duration. Requests identify MusicScape, are
+serialized and throttled, and honor provider retry delays. Retrieved lyrics are
+kept in memory for the current session only; no persistent online lyric cache
+is written because the provider documentation does not grant a disk-storage
+license. The provider status is shown in Settings, and the app continues
+without lyrics when the service is unavailable or no synchronized result exists.
+
 Third-party license and attribution text is included in the Licenses folder.
+

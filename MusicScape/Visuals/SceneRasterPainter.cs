@@ -8,8 +8,14 @@ internal static class SceneRasterPainter
     public static void Draw(SKCanvas canvas, float width, float height, SceneFrame frame)
     {
         using var paint = new SKPaint { IsAntialias = true };
+        if (frame.Overlay)
+        {
+            DrawOverlayAtmosphere(canvas, width, height, frame, paint);
+            return;
+        }
+
         var darkness = frame.Overlay ? 0f : 1f;
-        var alpha = frame.Overlay ? frame.OverlayOpacity : 1f;
+        var alpha = frame.Overlay ? frame.OverlayOpacity * frame.VisualIntensity : frame.VisualIntensity;
         var center = new SKPoint(width * .53f, height * .45f);
         using var baseColor = SKShader.CreateRadialGradient(center, Math.Max(width, height) * .66f,
             [Color(frame.Palette.Ink * (.68f + frame.Pulse * .14f), alpha * (frame.Overlay ? .12f : 1f)),
@@ -23,6 +29,285 @@ internal static class SceneRasterPainter
             DrawScene(canvas, paint, width, height, unit, frame, frame.PreviousScene, frame.PreviousSeed,
                 alpha * (1 - frame.Dissolve));
         DrawScene(canvas, paint, width, height, unit, frame, frame.Scene, frame.Seed, alpha * frame.Dissolve);
+    }
+
+    private static void DrawOverlayAtmosphere(SKCanvas canvas, float width, float height, SceneFrame frame, SKPaint paint)
+    {
+        var edge = Math.Clamp(frame.EdgeEffectWidth, .03f, .34f);
+        var alpha = Math.Clamp(frame.OverlayOpacity, 0, 1) * frame.VisualIntensity * frame.EdgeLightingIntensity;
+        var band = Math.Min(width, height) * edge;
+        var eventLevel = Math.Clamp((.035f + frame.Transient * .62f + frame.Pulse * .46f
+            + frame.Fill * .28f + frame.RhythmDensity * .14f) * frame.EventResponse
+            * (.35f + frame.VisualIntensity * .65f), 0, 2);
+        var quiet = .035f + frame.Energy * .11f + frame.Breakdown * .035f;
+        var radius = band * (1.20f + frame.Transient * .42f) * (.55f + frame.AnimationAmplitude * .65f);
+        var drift = frame.Paused ? 0 : frame.Time;
+
+        // Use independent lantern-like spots instead of a constant frame around the entire
+        // desktop. Their falloff keeps the working area quiet and makes beats feel like light
+        // arriving from the perimeter.
+        if (frame.AmbientGlowEffect)
+        {
+            var ambient = (float)frame.AmbientGlowIntensity;
+            DrawEdgeSpot(canvas, paint, new SKPoint(width * (.18f + .045f * MathF.Sin(drift * .21f)), 0),
+                radius, frame.Palette.Light, alpha * ambient * (quiet + eventLevel * (.13f + frame.Kick * .12f)));
+            DrawEdgeSpot(canvas, paint, new SKPoint(width * (.53f + .07f * MathF.Sin(drift * .17f)), 0),
+                radius * .88f, frame.Palette.Accent, alpha * ambient * (quiet * .8f + eventLevel * (.10f + frame.Snare * .10f)));
+            DrawEdgeSpot(canvas, paint, new SKPoint(width * (.83f + .05f * MathF.Cos(drift * .24f)), height),
+                radius * .95f, frame.Palette.Light, alpha * ambient * (quiet * .82f + eventLevel * (.10f + frame.Hat * .12f)));
+            DrawEdgeSpot(canvas, paint, new SKPoint(width, height * (.27f + .10f * MathF.Sin(drift * .19f))),
+                radius * .86f, frame.Palette.Accent, alpha * ambient * (quiet * .76f + eventLevel * (.10f + frame.Transient * .12f)));
+            DrawEdgeSpot(canvas, paint, new SKPoint(0, height * (.72f + .08f * MathF.Cos(drift * .23f))),
+                radius * .84f, frame.Palette.Accent, alpha * ambient * (quiet * .72f + eventLevel * (.08f + frame.RhythmDensity * .08f)));
+
+            var cornerRadius = band * (1.05f + frame.Kick * .35f + frame.Pulse * .26f);
+            DrawCornerGlow(canvas, paint, new SKPoint(0, 0), cornerRadius, frame.Palette.Light,
+                alpha * ambient * (.06f + eventLevel * (.11f + frame.Kick * .10f)));
+            DrawCornerGlow(canvas, paint, new SKPoint(width, 0), cornerRadius, frame.Palette.Accent,
+                alpha * ambient * (.05f + eventLevel * (.10f + frame.Snare * .09f)));
+            DrawCornerGlow(canvas, paint, new SKPoint(width, height), cornerRadius, frame.Palette.Light,
+                alpha * ambient * (.06f + eventLevel * (.11f + frame.Bass * .08f)));
+            DrawCornerGlow(canvas, paint, new SKPoint(0, height), cornerRadius, frame.Palette.Accent,
+                alpha * ambient * (.05f + eventLevel * (.10f + frame.Fill * .09f)));
+        }
+
+        if (frame.EnergyBurstEffect)
+            DrawEnergyBursts(canvas, paint, width, height, radius, frame, alpha, eventLevel);
+        if (frame.AuroraEffect)
+            DrawAurora(canvas, paint, width, height, band, frame, alpha);
+        if (frame.NeonOutlineEffect)
+            DrawEdgeOutline(canvas, paint, width, height, band, frame, alpha, eventLevel);
+        if (frame.LightningFractureEffect)
+            DrawLightningFractures(canvas, paint, width, height, band, frame, alpha);
+
+        // A border stroke is an accent for fills and transients, not the default texture.
+        if (frame.WaveEffect && (frame.Transient > .55f || frame.Fill > .66f))
+        {
+            var phase = frame.Seed * 9f + drift * (.35f + frame.RhythmDensity * .4f);
+            DrawBorderWave(canvas, paint, width, height, band, frame, phase, true, 0);
+            if (frame.Fill > .72f) DrawBorderWave(canvas, paint, width, height, band, frame, phase + 1.31f, false, 1);
+        }
+    }
+
+    private static void DrawEdgeOutline(SKCanvas canvas, SKPaint paint, float width, float height, float band,
+        SceneFrame frame, float alpha, float eventLevel)
+    {
+        var inset = band * .075f;
+        var rect = new SKRect(inset, inset, width - inset, height - inset);
+        using var outline = new SKPath();
+        outline.AddRoundRect(rect, band * .18f, band * .18f);
+        var baseOpacity = alpha * frame.NeonOutlineIntensity * frame.EdgeOutlineIntensity
+            * (.07f + eventLevel * (.18f + frame.CircularPulseIntensity * .10f));
+        Stroke(canvas, paint, outline, frame.Palette.Accent,
+            baseOpacity * (.55f + frame.EdgeOutlineGlow * .45f), Math.Max(1.2f, band * (.010f + frame.EdgeOutlineThickness * .025f)));
+        Stroke(canvas, paint, outline, frame.Palette.Light,
+            baseOpacity * (.35f + frame.EdgeOutlineGlow * .35f), Math.Max(.6f, band * (.003f + frame.EdgeOutlineThickness * .010f)));
+
+        if (frame.Paused) return;
+        var perimeter = Fraction(frame.Time * (.10f + frame.RhythmDensity * .31f) + frame.Seed * .23f) * 4f;
+        var segment = (int)perimeter;
+        var progress = perimeter - segment;
+        var point = segment switch
+        {
+            0 => new SKPoint(inset + progress * (width - inset * 2), inset),
+            1 => new SKPoint(width - inset, inset + progress * (height - inset * 2)),
+            2 => new SKPoint(width - inset - progress * (width - inset * 2), height - inset),
+            _ => new SKPoint(inset, height - inset - progress * (height - inset * 2))
+        };
+        var travelOpacity = alpha * frame.NeonOutlineIntensity * frame.EdgeOutlineIntensity * frame.EdgeOutlineGlow
+            * (.12f + eventLevel * (.30f + frame.Transient * .18f));
+        paint.Style = SKPaintStyle.Fill;
+        paint.StrokeCap = SKStrokeCap.Round;
+        paint.Color = Color(frame.Palette.Light, travelOpacity * .42f);
+        canvas.DrawCircle(point, Math.Max(2.5f, band * .045f), paint);
+        paint.Color = Color(frame.Palette.Light, travelOpacity);
+        canvas.DrawCircle(point, Math.Max(1f, band * .014f), paint);
+    }
+
+    private static void DrawEdgeSpot(SKCanvas canvas, SKPaint paint, SKPoint center, float radius,
+        Vector3 tint, float opacity)
+    {
+        using var shader = SKShader.CreateRadialGradient(center, radius,
+            [Color(tint, opacity), Color(tint, opacity * .24f), Color(tint, 0)],
+            [0f, .34f, 1f], SKShaderTileMode.Clamp);
+        paint.Shader = shader;
+        canvas.DrawCircle(center, radius, paint);
+        paint.Shader = null;
+    }
+
+    private static void DrawCornerGlow(SKCanvas canvas, SKPaint paint, SKPoint center, float radius,
+        Vector3 tint, float opacity)
+    {
+        using var shader = SKShader.CreateRadialGradient(center, radius,
+            [Color(tint, opacity), Color(tint, opacity * .22f), Color(tint, 0)],
+            [0f, .36f, 1f], SKShaderTileMode.Clamp);
+        paint.Shader = shader;
+        canvas.DrawCircle(center, radius, paint);
+        paint.Shader = null;
+    }
+
+    private static void DrawBorderWave(SKCanvas canvas, SKPaint paint, float width, float height, float band,
+        SceneFrame frame, float phase, bool horizontal, int lane)
+    {
+        var path = new SKPath();
+        var steps = 40;
+        var amplitude = band * (.12f + frame.Mid * .22f + frame.Bass * .16f);
+        var offset = band * (.18f + lane * .16f);
+        var speed = frame.Time * (.45f + frame.Energy * .34f);
+        for (var i = 0; i <= steps; i++)
+        {
+            var u = i / (float)steps;
+            var wave = MathF.Sin(u * 10.5f + speed + phase) * amplitude;
+            wave += MathF.Sin(u * 23f - speed * .71f + phase * 1.7f) * amplitude * (.23f + frame.Treble * .13f);
+            if (horizontal)
+            {
+                var x = u * width;
+                var y = lane % 2 == 0 ? offset + wave : height - offset - wave;
+                if (i == 0) path.MoveTo(x, y); else path.LineTo(x, y);
+            }
+            else
+            {
+                var x = lane % 2 == 0 ? offset + wave : width - offset - wave;
+                var y = u * height;
+                if (i == 0) path.MoveTo(x, y); else path.LineTo(x, y);
+            }
+        }
+        var tint = lane % 2 == 0 ? frame.Palette.Accent : frame.Palette.Light;
+        var intensity = frame.WaveEffectIntensity;
+        Stroke(canvas, paint, path, tint, frame.OverlayOpacity * intensity * (.08f + frame.Energy * .12f), band * .13f);
+        Stroke(canvas, paint, path, tint, frame.OverlayOpacity * intensity * (.18f + frame.Treble * .16f), band * .035f);
+        path.Dispose();
+    }
+
+    private static void DrawEnergyBursts(SKCanvas canvas, SKPaint paint, float width, float height, float radius,
+        SceneFrame frame, float alpha, float eventLevel)
+    {
+        var intensity = (float)frame.EnergyBurstIntensity;
+        var response = Math.Clamp(eventLevel * intensity, 0, 1.6f);
+        if (response < .035f) return;
+        var kick = new SKPoint(width * (.16f + .04f * MathF.Sin(frame.Seed * 8)), 0);
+        var snare = new SKPoint(width, height * (.28f + .09f * MathF.Sin(frame.Seed * 5 + 1)));
+        var fill = new SKPoint(width * (.82f + .06f * MathF.Cos(frame.Seed * 6)), height);
+        DrawEdgeSpot(canvas, paint, kick, radius * (.58f + frame.Kick * .48f), frame.Palette.Light,
+            alpha * response * (.10f + frame.Kick * .30f));
+        DrawEdgeSpot(canvas, paint, snare, radius * (.50f + frame.Snare * .42f), frame.Palette.Accent,
+            alpha * response * (.08f + frame.Snare * .25f));
+        DrawEdgeSpot(canvas, paint, fill, radius * (.56f + frame.Fill * .44f), frame.Palette.Light,
+            alpha * response * (.08f + frame.Fill * .22f));
+    }
+
+    private static void DrawAurora(SKCanvas canvas, SKPaint paint, float width, float height, float band,
+        SceneFrame frame, float alpha)
+    {
+        var intensity = (float)frame.AuroraIntensity;
+        var motion = frame.Paused ? 0 : frame.Time;
+        for (var layer = 0; layer < 3; layer++)
+        {
+            var phase = motion * (.20f + layer * .05f) + frame.Seed * 8f + layer * 1.7f;
+            var topY = band * (.16f + layer * .16f);
+            var bottomY = height - topY;
+            using var top = OpenPath(88, p => new SKPoint(p * width,
+                topY + band * (.10f + frame.Mid * .08f) * MathF.Sin(p * 9.2f + phase)
+                + band * .035f * MathF.Sin(p * 23f - phase * .7f)));
+            using var bottom = OpenPath(88, p => new SKPoint(p * width,
+                bottomY + band * (.10f + frame.Mid * .08f) * MathF.Sin(p * 8.6f - phase + 1.2f)));
+            var tint = layer % 2 == 0 ? frame.Palette.Accent : frame.Palette.Light;
+            Stroke(canvas, paint, top, tint, alpha * intensity * (.08f + frame.Energy * .05f), band * (.12f - layer * .022f));
+            Stroke(canvas, paint, bottom, tint, alpha * intensity * (.07f + frame.Energy * .045f), band * (.10f - layer * .018f));
+            if (layer == 0)
+            {
+                using var left = OpenPath(72, p => new SKPoint(
+                    band * (.18f + frame.Bass * .06f) * MathF.Sin(p * 8.4f + phase) + band * .14f,
+                    p * height));
+                using var right = OpenPath(72, p => new SKPoint(
+                    width - band * (.18f + frame.Bass * .06f) * MathF.Sin(p * 8.0f - phase) - band * .14f,
+                    p * height));
+                Stroke(canvas, paint, left, frame.Palette.Light, alpha * intensity * .055f, band * .085f);
+                Stroke(canvas, paint, right, frame.Palette.Accent, alpha * intensity * .05f, band * .085f);
+            }
+        }
+    }
+
+    private static void DrawLightningFractures(SKCanvas canvas, SKPaint paint, float width, float height, float band,
+        SceneFrame frame, float alpha)
+    {
+        if (frame.Paused) return;
+        var reactivePressure = frame.LightningReactive
+            ? Math.Clamp(frame.Energy * .28f + frame.Kick * .42f + frame.Transient * .34f
+                + frame.Fill * .18f, 0, 1) * frame.LightningReactiveLength
+            : 0;
+        var power = Math.Max(frame.LightningStrike, reactivePressure);
+        if (power < .035f) return;
+
+        var intensity = frame.LightningFractureIntensity;
+        var length = Math.Clamp(frame.LightningMinLength
+            + (frame.LightningMaxLength - frame.LightningMinLength)
+            * Math.Clamp(power + reactivePressure * .35f, 0, 1), .08f, 1f);
+        var strikeCount = Math.Clamp(1 + (int)MathF.Floor(power * (.65f + frame.LightningBranching * 2.2f)), 1, 3);
+        var coverage = Math.Clamp(frame.LightningEdgeCoverage, .10f, 1f);
+        var strikeFade = power * (.34f + frame.LightningGlow * .66f);
+        var coreWidth = Math.Max(1.1f, band * (.006f + frame.LightningThickness * .022f));
+
+        for (var i = 0; i < strikeCount; i++)
+        {
+            var phase = frame.Seed * 17f + i * 2.11f + frame.Time * (.5f + frame.RhythmDensity * .4f);
+            var side = (int)(Fraction(frame.Seed * 7.3f + i * 1.71f) * 4);
+            var anchor = .08f + Fraction(phase * .17f + i * .31f) * (.84f * coverage);
+            var points = new SKPoint[8];
+            using var path = new SKPath();
+            for (var step = 0; step < points.Length; step++)
+            {
+                var p = step / (points.Length - 1f);
+                var jag = band * (.03f + .075f * MathF.Sin(phase + step * 2.7f));
+                var along = Math.Clamp(anchor + (p - .5f) * (.09f + coverage * .13f)
+                    + MathF.Sin(phase * .6f + step * 1.4f) * .025f, .025f, .975f);
+                var depth = band * (.025f + p * (.18f + length * 1.55f));
+                var lateral = band * (.07f + p * .14f) * MathF.Sin(phase * .4f + step * 1.9f);
+                points[step] = side switch
+                {
+                    0 => new SKPoint(along * width + lateral, depth + jag),
+                    1 => new SKPoint(width - depth - jag, along * height + lateral),
+                    2 => new SKPoint(along * width - lateral, height - depth - jag),
+                    _ => new SKPoint(depth + jag, along * height - lateral)
+                };
+                if (step == 0) path.MoveTo(points[step]); else path.LineTo(points[step]);
+            }
+            var tint = i % 2 == 0 ? frame.Palette.Light : frame.Palette.Accent;
+            Stroke(canvas, paint, path, tint, alpha * intensity * strikeFade
+                * (.045f + frame.LightningGlow * .16f), coreWidth * (4.5f + frame.LightningGlow * 4.5f));
+            Stroke(canvas, paint, path, tint, alpha * intensity * strikeFade
+                * (.18f + frame.LightningGlow * .24f), coreWidth * 1.9f);
+            Stroke(canvas, paint, path, frame.Palette.Light, alpha * intensity * strikeFade
+                * (.28f + frame.LightningGlow * .24f), coreWidth * (.48f + frame.LightningThickness * .40f));
+
+            var branches = Math.Clamp((int)MathF.Round(frame.LightningBranching * 2.4f), 0, 3);
+            for (var branch = 0; branch < branches; branch++)
+            {
+                var originIndex = 2 + (branch * 2) % 4;
+                using var branchPath = new SKPath();
+                var origin = points[originIndex];
+                var direction = branch % 2 == 0 ? 1f : -1f;
+                var spread = band * (.12f + frame.LightningBranching * .34f) * direction;
+                branchPath.MoveTo(origin);
+                for (var step = 1; step <= 3; step++)
+                {
+                    var p = step / 3f;
+                    var depth = band * (.08f + p * length * .68f);
+                    var zig = band * .055f * MathF.Sin(phase + branch * 2.2f + step * 2.1f);
+                    var along = spread * p + zig;
+                    var point = side switch
+                    {
+                        0 => new SKPoint(origin.X + along, origin.Y + depth),
+                        1 => new SKPoint(origin.X - depth, origin.Y + along),
+                        2 => new SKPoint(origin.X + along, origin.Y - depth),
+                        _ => new SKPoint(origin.X + depth, origin.Y + along)
+                    };
+                    branchPath.LineTo(point);
+                }
+                Stroke(canvas, paint, branchPath, tint, alpha * intensity * strikeFade
+                    * frame.LightningBranching * (.10f + frame.LightningGlow * .16f), coreWidth * .72f);
+            }
+        }
     }
 
     private static void DrawScene(SKCanvas canvas, SKPaint paint, float width, float height, float unit,
@@ -218,4 +503,6 @@ internal static class SceneRasterPainter
 
     private static SKColor Color(Vector3 rgb, float opacity) =>
         ScenePainter.ToColor(rgb, (byte)Math.Clamp(opacity * 255f, 0, 255));
+
+    private static float Fraction(float value) => value - MathF.Floor(value);
 }

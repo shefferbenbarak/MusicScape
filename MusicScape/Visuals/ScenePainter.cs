@@ -53,8 +53,44 @@ internal static class ScenePainter
             ["pulse"] = frame.Pulse,
             ["flash"] = frame.Flash,
             ["motion"] = frame.Motion,
+            ["kick"] = frame.Kick,
+            ["snare"] = frame.Snare,
+            ["hat"] = frame.Hat,
+            ["transient"] = frame.Transient,
+            ["rhythm"] = frame.RhythmDensity,
+            ["fill"] = frame.Fill,
+            ["breakdown"] = frame.Breakdown,
+            ["vibe"] = frame.Vibe,
             ["overlay"] = frame.Overlay ? 1f : 0f,
             ["opacity"] = frame.OverlayOpacity,
+            ["edgeWidth"] = frame.EdgeEffectWidth,
+            ["presence"] = frame.VisualIntensity,
+            ["edgeLighting"] = frame.EdgeLightingIntensity,
+            ["outlineIntensity"] = frame.EdgeOutlineIntensity,
+            ["outlineThickness"] = frame.EdgeOutlineThickness,
+            ["outlineGlow"] = frame.EdgeOutlineGlow,
+            ["pulseIntensity"] = frame.CircularPulseIntensity,
+            ["eventResponse"] = frame.EventResponse,
+            ["animationAmplitude"] = frame.AnimationAmplitude,
+            ["colorSaturation"] = frame.ColorSaturation,
+            ["lightningStrike"] = frame.LightningStrike,
+            ["lightningSensitivity"] = frame.LightningSensitivity,
+            ["lightningFrequency"] = frame.LightningFrequency,
+            ["lightningMinLength"] = frame.LightningMinLength,
+            ["lightningMaxLength"] = frame.LightningMaxLength,
+            ["lightningThickness"] = frame.LightningThickness,
+            ["lightningBranching"] = frame.LightningBranching,
+            ["lightningGlow"] = frame.LightningGlow,
+            ["lightningFade"] = frame.LightningFade,
+            ["lightningReactiveLength"] = frame.LightningReactiveLength,
+            ["lightningEdgeCoverage"] = frame.LightningEdgeCoverage,
+            ["lightningReactive"] = frame.LightningReactive ? 1f : 0f,
+            ["waveEffect"] = frame.WaveEffect ? frame.WaveEffectIntensity : 0f,
+            ["ambientEffect"] = frame.AmbientGlowEffect ? frame.AmbientGlowIntensity : 0f,
+            ["neonEffect"] = frame.NeonOutlineEffect ? frame.NeonOutlineIntensity : 0f,
+            ["burstEffect"] = frame.EnergyBurstEffect ? frame.EnergyBurstIntensity : 0f,
+            ["auroraEffect"] = frame.AuroraEffect ? frame.AuroraIntensity : 0f,
+            ["fractureEffect"] = frame.LightningFractureEffect ? frame.LightningFractureIntensity : 0f,
             ["variant"] = frame.Variant,
             ["ink"] = Components(frame.Palette.Ink),
             ["accent"] = Components(frame.Palette.Accent),
@@ -72,20 +108,63 @@ internal static class ScenePainter
 
     private static void DrawParticles(SKCanvas canvas, float width, float height, SceneFrame frame)
     {
+        if (frame.Overlay && !frame.EmberEffect) return;
         using var paint = new SKPaint { IsAntialias = true };
         var scale = Math.Clamp(height / 650, .43f, 1.6f);
         var tint = frame.Palette.Light;
-        var extent = Math.Max(0, (int)(52 + frame.Energy * 79));
-        var alphaScale = frame.Overlay ? frame.OverlayOpacity : 1f;
+        var density = frame.Overlay ? frame.ParticleDensity : 1f;
+        var eventLevel = frame.Overlay
+            ? Math.Clamp((.035f + frame.Transient * .68f + frame.Pulse * .48f + frame.Fill * .31f
+                + frame.RhythmDensity * .13f) * frame.EventResponse * (.35f + frame.VisualIntensity * .65f), 0, 2)
+            : Math.Clamp((.25f + frame.Energy * .65f + frame.Transient * .24f) * frame.EventResponse, 0, 2);
+        var extent = Math.Clamp((int)((frame.Overlay ? 7 : 52) + eventLevel
+            * (frame.Overlay ? 58 : 79) * (.12f + density * 1.25f) * (.25f + frame.VisualIntensity * .95f)), 0, Particles.Length);
+        var alphaScale = frame.Overlay ? frame.OverlayOpacity * frame.EmberIntensity : 1f;
         for (var i = 0; i < extent; i++)
         {
             var particle = Particles[i];
             var life = .33f + .67f * MathF.Pow(.5f + .5f * MathF.Sin(frame.Time * particle.Speed + particle.Angle), 3);
             var wave = MathF.Sin(frame.Time * .28f + particle.Angle + frame.Seed * 11);
-            var x = Fraction(particle.X + .007f * frame.Time * particle.Speed + wave * .025f) * width;
-            var y = Fraction(particle.Y + wave * .036f - .012f * frame.Time * particle.Speed) * height;
-            var size = particle.Size * scale * (.56f + frame.Treble * .82f + life * .39f);
-            var alpha = (byte)Math.Clamp(alphaScale * life * (60 + frame.Treble * 132 + particle.Size * 19), 0, 225);
+            if (frame.Overlay && life < .52f + (1 - eventLevel) * .28f) continue;
+            float x, y, edgeVisibility = 1f;
+            if (frame.Overlay)
+            {
+                // Keep particles in local edge sectors. They can shimmer and drift with the
+                // music, but never form a repetitive object travelling around the whole screen.
+                var edge = Math.Min(3, (int)(particle.X * 4));
+                var along = Fraction(particle.Y + wave * .021f * frame.AnimationAmplitude);
+                var depth = .006f + Fraction(particle.Angle * .17f + particle.Y * 1.7f + wave * .15f)
+                    * frame.EdgeEffectWidth * .94f;
+                edgeVisibility = Math.Clamp(1f - depth / Math.Max(.001f, frame.EdgeEffectWidth), .08f, 1f);
+                if (edge == 0)
+                {
+                    x = along * width;
+                    y = depth * height;
+                }
+                else if (edge == 1)
+                {
+                    x = (1f - depth) * width;
+                    y = along * height;
+                }
+                else if (edge == 2)
+                {
+                    x = (1f - along) * width;
+                    y = (1f - depth) * height;
+                }
+                else
+                {
+                    x = depth * width;
+                    y = (1f - along) * height;
+                }
+            }
+            else
+            {
+                x = Fraction(particle.X + .007f * frame.Time * particle.Speed + wave * .025f) * width;
+                y = Fraction(particle.Y + wave * .036f - .012f * frame.Time * particle.Speed) * height;
+            }
+            var size = particle.Size * scale * frame.ParticleSize * (.56f + frame.Treble * .82f + life * .39f);
+            var alpha = (byte)Math.Clamp(alphaScale * edgeVisibility * life * eventLevel *
+                (frame.Overlay ? 42 + frame.Treble * 86 + particle.Size * 13 : 60 + frame.Treble * 132 + particle.Size * 19), 0, 225);
             paint.Color = ToColor(tint, alpha);
             var drift = 2f + life * frame.Energy * 11;
             if (particle.Size > 1.58f && life > .68f && frame.Motion > .3f)

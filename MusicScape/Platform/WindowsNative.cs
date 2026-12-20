@@ -10,12 +10,13 @@ internal sealed class DesktopHotkeys : IDisposable
 {
     private const int ToggleId = 0x6a21;
     private const int ExitId = 0x6a22;
-    private const uint Modifiers = 0x4003; // Ctrl + Alt, without key repeat
+    private const uint ModNoRepeat = 0x4000;
+    private const int InvalidParameter = 87;
     private readonly Window window;
     private readonly IntPtr handle;
     private readonly Action toggle, exit;
 
-    public DesktopHotkeys(Window window, Action toggle, Action exit)
+    public DesktopHotkeys(Window window, Action toggle, Action exit, Settings settings)
     {
         this.window = window;
         this.toggle = toggle;
@@ -24,19 +25,28 @@ internal sealed class DesktopHotkeys : IDisposable
         handle = window.TryGetPlatformHandle()?.Handle ?? IntPtr.Zero;
         if (handle == IntPtr.Zero) return;
         Win32Properties.AddWndProcHookCallback(window, HandleMessage);
-        ToggleRegistered = RegisterHotKey(handle, ToggleId, Modifiers, 0x4d);
-        ExitRegistered = RegisterHotKey(handle, ExitId, Modifiers, 0x1b);
+        ToggleRegistered = TryRegister(settings.ToggleShortcut, ToggleId, out var toggleError);
+        ToggleError = toggleError;
+        ExitRegistered = TryRegister(settings.ExitShortcut, ExitId, out var exitError);
+        ExitError = exitError;
     }
 
     public bool ToggleRegistered { get; }
     public bool ExitRegistered { get; }
+    public int ToggleError { get; }
+    public int ExitError { get; }
     public string? Conflict => !OperatingSystem.IsWindows() ? null : (ToggleRegistered, ExitRegistered) switch
     {
         (true, true) => null,
-        (false, true) => "Ctrl + Alt + M is in use. Use the tray menu or Start.",
-        (true, false) => "Ctrl + Alt + Esc is in use. Use Ctrl + Alt + M to stop.",
-        _ => "Both shortcuts are in use. Use the tray menu. Press Esc in fullscreen."
+        (false, true) => Failure("Toggle", ToggleError),
+        (true, false) => Failure("Emergency exit", ExitError),
+        _ => Failure("Toggle and emergency exit", ToggleError == InvalidParameter || ExitError == InvalidParameter
+            ? InvalidParameter : ToggleError)
     };
+
+    private static string Failure(string name, int error) =>
+        $"{name} shortcut could not be registered (Windows error {error}; it may be invalid or already in use). " +
+        "Use the tray menu or Start while you choose another shortcut.";
 
     private IntPtr HandleMessage(IntPtr hwnd, uint msg, IntPtr wParam, IntPtr lParam, ref bool handled)
     {
@@ -61,6 +71,56 @@ internal sealed class DesktopHotkeys : IDisposable
         if (ToggleRegistered) UnregisterHotKey(handle, ToggleId);
         if (ExitRegistered) UnregisterHotKey(handle, ExitId);
         Win32Properties.RemoveWndProcHookCallback(window, HandleMessage);
+    }
+
+    private bool TryRegister(string shortcut, int id, out int error)
+    {
+        error = 0;
+        if (!TryParse(shortcut, out var modifiers, out var key))
+        {
+            error = InvalidParameter;
+            return false;
+        }
+        var registered = RegisterHotKey(handle, id, modifiers | ModNoRepeat, key);
+        if (!registered) error = Marshal.GetLastWin32Error();
+        return registered;
+    }
+
+    private static bool TryParse(string value, out uint modifiers, out uint key)
+    {
+        modifiers = 0;
+        key = 0;
+        if (string.IsNullOrWhiteSpace(value)) return false;
+        var parts = value.Split(['+', ' ', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        foreach (var raw in parts)
+        {
+            var part = raw.Trim().ToUpperInvariant();
+            switch (part)
+            {
+                case "CTRL":
+                case "CONTROL":
+                    modifiers |= 0x0002;
+                    continue;
+                case "ALT":
+                    modifiers |= 0x0001;
+                    continue;
+                case "SHIFT":
+                    modifiers |= 0x0004;
+                    continue;
+            }
+            if (key != 0) return false;
+            if (part is "ESC" or "ESCAPE") key = 0x1B;
+            else if (part is "SPACE") key = 0x20;
+            else if (part is "TAB") key = 0x09;
+            else if (part is "ENTER" or "RETURN") key = 0x0D;
+            else if (part.Length == 1 && ((part[0] >= 'A' && part[0] <= 'Z') || (part[0] >= '0' && part[0] <= '9')))
+                key = part[0];
+            else if (part.Length >= 2 && part[0] == 'F' && uint.TryParse(part[1..], out var function)
+                && function is >= 1 and <= 24)
+                key = (uint)(0x6F + function);
+            else return false;
+        }
+        return modifiers != 0 && key != 0;
     }
 
     [DllImport("user32.dll", SetLastError = true)]

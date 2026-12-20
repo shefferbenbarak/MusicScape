@@ -4,9 +4,11 @@ namespace MusicScape.Audio;
 
 internal sealed record AudioFrame(
     double Bass, double Mid, double Treble, double Intensity,
-    double Brightness, double Tempo, long Beat, long Transition, long CapturedAt)
+    double Brightness, double Kick, double Snare, double Hat, double Transient,
+    double RhythmDensity, double Fill, double Breakdown, double Tempo,
+    long Beat, long Transition, long CapturedAt)
 {
-    public static readonly AudioFrame Silence = new(0, 0, 0, 0, 0, 0, 0, 0, 0);
+    public static readonly AudioFrame Silence = new(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
     public bool IsRecent => CapturedAt != 0 && Stopwatch.GetElapsedTime(CapturedAt).TotalSeconds < .45;
 }
 
@@ -31,6 +33,7 @@ internal sealed class MusicAnalyzer
     private int cursor, pending, intervalCount, intervalCursor;
     private long position, lastBeatSample, lastTransitionSample, audibleSamples, beats, transitions;
     private double bass, mids, treble, volume, brightness, peak, tempo;
+    private double kick, snare, hat, transient, rhythmDensity, fill, breakdown;
     private double onsetMean, onsetDeviation, previousNovelty, slowVolume, slowColor, transitionEnergy;
 
     public MusicAnalyzer(int sampleRate)
@@ -104,6 +107,7 @@ internal sealed class MusicAnalyzer
 
         Span<double> energy = stackalloc double[BandLimits.Length - 1];
         double novelty = 0, lowNovelty = 0;
+        double kickRise = 0, snareRise = 0, hatRise = 0;
         for (var i = 0; i < energy.Length; i++)
         {
             var sum = 0.0;
@@ -114,6 +118,9 @@ internal sealed class MusicAnalyzer
             var rise = Math.Max(0, value - lastBands[i]);
             novelty += rise * (i < 2 ? 1.65 : 1);
             if (i < 2) lowNovelty += rise;
+            if (i <= 1) kickRise += rise * (i == 0 ? 1.25 : .85);
+            else if (i <= 4) snareRise += rise * (i == 3 ? 1.15 : .82);
+            else hatRise += rise * (i == 6 ? 1.15 : .92);
             lastBands[i] = value;
         }
 
@@ -132,6 +139,26 @@ internal sealed class MusicAnalyzer
         treble = Follow(treble, alive ? Saturate((energy[5] + energy[6] + energy[7]) * gain * 1.35) : 0, dt, .035, .24);
         volume = Follow(volume, drive, dt, .09, .29);
         brightness = Follow(brightness, color, dt, .65, .9);
+
+        // These are intentionally lightweight spectral estimates rather than a claim of
+        // stem separation. They provide useful musical events for visuals while remaining
+        // safe for arbitrary loopback audio and inexpensive at the display frame rate.
+        var kickTarget = alive ? Saturate(kickRise * 2.35 + Math.Max(0, energy[0] - lastBands[0]) * .2) : 0;
+        var snareTarget = alive ? Saturate(snareRise * 1.85) : 0;
+        var hatTarget = alive ? Saturate(hatRise * 2.05) : 0;
+        var transientTarget = Saturate(novelty * 1.32 + Math.Max(kickTarget, Math.Max(snareTarget, hatTarget)) * .18);
+        var densityTarget = alive ? Saturate((novelty * .74 + kickTarget * .34 + snareTarget * .28 + hatTarget * .24) * 1.18) : 0;
+        var fillTarget = alive ? Saturate((snareTarget * .48 + hatTarget * .65 + novelty * .48) * (1.05 + treble * .35)) : 0;
+        var breakdownTarget = alive
+            ? Saturate((1 - volume) * .72 + (1 - densityTarget) * .35 - transientTarget * .38)
+            : 1;
+        kick = Follow(kick, kickTarget, dt, .024, .16);
+        snare = Follow(snare, snareTarget, dt, .028, .18);
+        hat = Follow(hat, hatTarget, dt, .018, .13);
+        transient = Follow(transient, transientTarget, dt, .022, .18);
+        rhythmDensity = Follow(rhythmDensity, densityTarget, dt, .20, .72);
+        fill = Follow(fill, fillTarget, dt, .16, .60);
+        breakdown = Follow(breakdown, breakdownTarget, dt, .62, .20);
 
         var onsetThreshold = Math.Max(.13, onsetMean + onsetDeviation * 2.3 + .058);
         if (alive && novelty > onsetThreshold && novelty > previousNovelty * 1.11
@@ -158,6 +185,7 @@ internal sealed class MusicAnalyzer
         audibleSamples = alive ? audibleSamples + Hop : Math.Max(0, audibleSamples - Hop * 2);
 
         Volatile.Write(ref frame, new AudioFrame(bass, mids, treble, volume, brightness,
+            kick, snare, hat, transient, rhythmDensity, fill, breakdown,
             position - lastBeatSample < SampleRate * 5 ? tempo : 0, beats, transitions, Stopwatch.GetTimestamp()));
     }
 

@@ -6,7 +6,7 @@ using System.Text.RegularExpressions;
 
 namespace MusicScape.Media;
 
-internal sealed record LyricCue(double Time, string Text, int Index);
+internal sealed record LyricCue(double Time, string Text, int Index, int Group = -1, int Part = 0);
 
 internal sealed partial class LyricSheet
 {
@@ -48,8 +48,57 @@ internal sealed partial class LyricSheet
 
         return new LyricSheet(entries.OrderBy(entry => entry.Time).GroupBy(entry => entry.Time)
             .Select((group, index) => new LyricCue(group.Key,
-                string.Join('\n', group.Select(entry => entry.Text).Where(text => text.Length > 0).Distinct()), index))
+                string.Join('\n', group.Select(entry => entry.Text).Where(text => text.Length > 0).Distinct()), index, index))
             .ToArray());
+    }
+
+    public LyricSheet WithPhraseLimit(int maxWords)
+    {
+        if (maxWords < 2 || Cues.Length == 0) return this;
+        var phrases = new List<(double Time, string Text, int Group, int Part)>();
+        for (var cueIndex = 0; cueIndex < Cues.Length; cueIndex++)
+        {
+            var cue = Cues[cueIndex];
+            var group = cue.Group >= 0 ? cue.Group : cue.Index;
+            var words = Regex.Split(cue.Text.Trim(), @"\s+").Where(word => word.Length > 0).ToArray();
+            if (words.Length <= maxWords)
+            {
+                phrases.Add((cue.Time, cue.Text, group, 0));
+                continue;
+            }
+
+            var chunks = new List<string>();
+            for (var start = 0; start < words.Length;)
+            {
+                var count = Math.Min(maxWords, words.Length - start);
+                if (count == maxWords && start + count < words.Length)
+                {
+                    for (var candidate = count - 1; candidate >= Math.Max(3, maxWords / 2); candidate--)
+                    {
+                        var last = words[start + candidate - 1].TrimEnd('"', '\'', ')', ']', '}', '…');
+                        if (last.EndsWith(".", StringComparison.Ordinal) || last.EndsWith(",", StringComparison.Ordinal) ||
+                            last.EndsWith(";", StringComparison.Ordinal) || last.EndsWith(":", StringComparison.Ordinal) ||
+                            last.EndsWith("?", StringComparison.Ordinal) || last.EndsWith("!", StringComparison.Ordinal) ||
+                            last.EndsWith("—", StringComparison.Ordinal))
+                        {
+                            count = candidate;
+                            break;
+                        }
+                    }
+                }
+                chunks.Add(string.Join(" ", words.Skip(start).Take(count)));
+                start += count;
+            }
+
+            var nextTime = cueIndex + 1 < Cues.Length ? Cues[cueIndex + 1].Time
+                : cue.Time + Math.Max(6, words.Length * .42);
+            var duration = Math.Max(.65, nextTime - cue.Time);
+            for (var chunk = 0; chunk < chunks.Count; chunk++)
+                phrases.Add((cue.Time + duration * chunk / chunks.Count, chunks[chunk], group, chunk));
+        }
+
+        return new LyricSheet(phrases.Select((entry, index) =>
+            new LyricCue(entry.Time, entry.Text, index, entry.Group, entry.Part)).ToArray());
     }
 
     public LyricCue? Find(double position)
@@ -336,4 +385,3 @@ internal static class OnlineLyricsProvider
     private sealed record ProviderRecord(string? SyncedLyrics);
     private sealed record CachedLyrics(LyricSheet Sheet, string Status, string Attribution, DateTimeOffset Expires);
 }
-

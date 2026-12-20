@@ -12,8 +12,44 @@ uniform float energy;
 uniform float pulse;
 uniform float flash;
 uniform float motion;
+uniform float kick;
+uniform float snare;
+uniform float hat;
+uniform float transient;
+uniform float rhythm;
+uniform float fill;
+uniform float breakdown;
+uniform float vibe;
 uniform float overlay;
 uniform float opacity;
+uniform float edgeWidth;
+uniform float presence;
+uniform float edgeLighting;
+uniform float outlineIntensity;
+uniform float outlineThickness;
+uniform float outlineGlow;
+uniform float pulseIntensity;
+uniform float eventResponse;
+uniform float animationAmplitude;
+uniform float colorSaturation;
+uniform float waveEffect;
+uniform float ambientEffect;
+uniform float neonEffect;
+uniform float burstEffect;
+uniform float auroraEffect;
+uniform float fractureEffect;
+uniform float lightningStrike;
+uniform float lightningSensitivity;
+uniform float lightningFrequency;
+uniform float lightningMinLength;
+uniform float lightningMaxLength;
+uniform float lightningThickness;
+uniform float lightningBranching;
+uniform float lightningGlow;
+uniform float lightningFade;
+uniform float lightningReactiveLength;
+uniform float lightningEdgeCoverage;
+uniform float lightningReactive;
 uniform float variant;
 uniform float3 ink;
 uniform float3 accent;
@@ -167,11 +203,11 @@ half4 main(float2 frag) {
     float2 p = (frag*2.0-resolution)/resolution.y;
     float t = time*.58;
     float slice = floor(uv.y*(16.0+energy*14.0));
-    float rupture = (hash(float2(slice, floor(time*11.0))) > .77 ? 1.0 : 0.0) * flash * motion;
+    float rupture = (hash(float2(slice, floor(time*11.0))) > .77 ? 1.0 : 0.0) * flash * motion * animationAmplitude;
     float splice = (hash(float2(slice, floor(seed*80.0))) > .79 ? .11 : 0.0)
-        * dissolve*(1.0-dissolve)*4.0*motion;
+        * dissolve*(1.0-dissolve)*4.0*motion*animationAmplitude;
     p.x += (rupture + splice) * (hash(float2(slice,71))- .5)*.09;
-    p += sin(p.yx*float2(2.28,2.72) + t*.48 + seed*13.0) * (.018+mid*.019) * motion;
+    p += sin(p.yx*float2(2.28,2.72) + t*.48 + seed*13.0) * (.018+mid*.019) * motion * animationAmplitude;
     float split = .004 + rupture*.042 + splice*.012;
     float3 col = artwork(p,t,scene,seed,split);
     if (dissolve < .998) {
@@ -184,11 +220,77 @@ half4 main(float2 frag) {
     float mist = noise(p*3.0+float2(t*.11,seed*7.0))*noise(p*6.0-float2(0,t*.13));
     col += ink * (.10 + .14*mist + .09*horizon);
     col += accent * pulse * (.016 + .034*mist);
-    float matte = clamp(1.08-dot(uv-.5,uv-.5)*1.24,.30,1.0);
+    col *= presence;
+    float edgeDistance = min(min(uv.x, 1.0-uv.x), min(uv.y, 1.0-uv.y));
+    float edgeBand = 1.0 - ease(max(.012, edgeWidth*.10), max(.045, edgeWidth*1.24), edgeDistance);
+    float event = clamp((.045 + transient*.49 + pulse*.30 + fill*.23 + rhythm*.12) * eventResponse, 0.0, 2.0);
+    float outlineWidth = max(.0018, edgeWidth*(.014 + outlineThickness*.038));
+    float outlineLine = exp(-abs(edgeDistance-outlineWidth*1.35)/outlineWidth);
+    float outlineGlowBand = exp(-edgeDistance/max(.008, edgeWidth*(.18 + outlineGlow*.33)));
+    float travel = .5 + .5*sin((uv.x*5.7 + uv.y*7.1) + t*(1.3 + rhythm*1.8) + seed*15.0);
+    travel = .32 + .68*pow(travel, 5.0);
+    float outlineEvent = clamp(.20 + event*.68 + bass*.16 + kick*.22 + snare*.13, 0.0, 1.0);
+    float radius = max(.025, edgeWidth*.68);
+    float2 p0 = uv - float2(.16 + .045*sin(t*.21+seed*8.0), .00);
+    float2 p1 = uv - float2(.53 + .07*sin(t*.17+seed*4.0), .00);
+    float2 p2 = uv - float2(.84 + .05*cos(t*.24+seed*5.0), 1.00);
+    float2 p3 = uv - float2(1.00, .26 + .10*sin(t*.19+seed*6.0));
+    float2 p4 = uv - float2(.00, .72 + .08*cos(t*.23+seed*3.0));
+    float2 p5 = uv - float2(.88, .99);
+    float spot0 = exp(-dot(p0,p0)/(radius*radius));
+    float spot1 = exp(-dot(p1,p1)/(radius*radius));
+    float spot2 = exp(-dot(p2,p2)/(radius*radius));
+    float spot3 = exp(-dot(p3,p3)/(radius*radius));
+    float spot4 = exp(-dot(p4,p4)/(radius*radius));
+    float spot5 = exp(-dot(p5,p5)/(radius*radius));
+    float lantern = clamp(spot0*(.72 + kick*.55) + spot1*(.46 + snare*.42)
+        + spot2*(.50 + hat*.45) + spot3*(.46 + transient*.40) + spot4*(.42 + rhythm*.28)
+        + spot5*(.52 + fill*.38), 0.0, 1.0) * pulseIntensity;
+    float edgeFlow = .5 + .5*sin((uv.x*1.31 + uv.y*1.79)*11.0 + t*(.72+rhythm*.58) + seed*8.0);
+    float edgeBeat = clamp(edgeBand * event + lantern * (.34 + event*.66), 0.0, 1.0);
+    float warmth = clamp(.24 + treble*.40 + edgeFlow*.16 + (vibe < 1.5 ? .12 : 0.0)
+        + (vibe > 4.5 ? -.08 : 0.0), 0.0, 1.0);
+    float3 edgeColor = mix(accent, lightColor, warmth);
+    edgeColor = mix(ink, edgeColor, clamp(colorSaturation, 0.0, 1.8));
+    edgeColor += ink * (.10 + mid*.10);
+    float ambient = ambientEffect * (edgeBand * (.018 + rhythm*.025) * edgeLighting
+        + lantern * (.034 + event*.17) * edgeLighting);
+    float bursts = burstEffect * lantern * (.035 + event*.24 + kick*.17 + transient*.12) * edgeLighting;
+    float outline = neonEffect * outlineLine * outlineIntensity * outlineEvent * (.38 + .62*travel);
+    float outlineHaze = neonEffect * outlineGlowBand * outlineGlow * outlineIntensity * (.012 + event*.035);
+    float ribbon = .5 + .5*sin((uv.x*9.0 + uv.y*5.0) + t*(.34 + rhythm*.42) +
+        noise(uv*7.0 + seed*4.0)*3.2);
+    float auroraBand = exp(-edgeDistance / max(.009, edgeWidth*(.25 + ribbon*.42)))
+        * (.12 + .35*ribbon + .22*energy + .18*fill) * auroraEffect;
+    float wavePhase = (uv.x*6.2 + uv.y*8.1) + t*(.72 + rhythm*.64) + seed*13.0;
+    float waveBand = exp(-abs(edgeDistance - edgeWidth*(.22 + .10*sin(wavePhase))) /
+        max(.006, edgeWidth*.12)) * waveEffect * (.04 + event*.22 + energy*.10);
+    float reactivePressure = lightningReactive * clamp(energy*.28 + kick*.42 + transient*.34
+        + fill*.18, 0.0, 1.0) * lightningReactiveLength;
+    float lightningPower = max(lightningStrike, reactivePressure);
+    float lightningGate = clamp(lightningPower * (.48 + lightningSensitivity*.52), 0.0, 1.0);
+    float lightningLength = mix(lightningMinLength, lightningMaxLength,
+        clamp(lightningPower + reactivePressure*.35, 0.0, 1.0));
+    float fractureReach = exp(-edgeDistance / max(.010, edgeWidth*(.18 + lightningLength*.92)));
+    float fractureCoverage = .34 + lightningEdgeCoverage*.66;
+    float fracturePulse = lightningGate * clamp(transient*.48 + kick*.34 + flash*.22
+        + lightningStrike*.72, 0.0, 1.0);
+    float fractureNoise = noise(uv*float2(13.0, 37.0) + float2(t*1.4, -t*.9) + seed*9.0);
+    float fractureBranches = .72 + .28*sin((uv.x+uv.y)*63.0 + seed*11.0)
+        * lightningBranching;
+    float fractures = edgeBand * fractureEffect * fracturePulse * fractureReach * fractureCoverage
+        * fractureBranches * ease(.52, .86, fractureNoise + .34*sin((uv.x-uv.y)*41.0 + seed*8.0));
+    col += edgeColor * overlay * (ambient + bursts + outline*.23 + outlineHaze + auroraBand*.18
+        + waveBand*.21 + fractures*(.12 + lightningGlow*.28 + lightningThickness*.10));
+    float vignette = clamp(1.08-dot(uv-.5,uv-.5)*1.24,.30,1.0);
+    float matte = mix(vignette, 1.0, overlay);
     col *= matte * (.97 + (grain - .5)*.095);
     col = 1.0-exp(-col*1.82);
     float luminance = max(max(col.r,col.g),col.b);
-    float alpha = opacity * (.045 + ease(.115,.78,luminance)*.78);
-    float3 overlayColor = min(col*1.35 + .032,1.0);
-    return half4(mix(col, overlayColor*alpha, overlay), mix(1.0,alpha,overlay));
+    float fullAlpha = opacity * presence * (.045 + ease(.115,.78,luminance)*.78);
+    float overlayAlpha = opacity * presence * clamp(.003 + edgeBand * (.012 + event*.045)
+        + lantern * (.042 + event*.23) + outline * (.16 + outlineGlow*.18), .003, .62);
+    float alpha = mix(fullAlpha, overlayAlpha, overlay);
+    float3 overlayColor = min(col*1.35 + edgeColor * (0.04 + edgeBeat*.16) + .022,1.0);
+    return half4(mix(col, overlayColor, overlay), mix(1.0,alpha,overlay));
 }

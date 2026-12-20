@@ -48,4 +48,3 @@ overlay uses a software compositor and runs at up to 30 frames per second.
 If a shortcut is taken by another app, MusicScape reports it in Settings.
 The tray menu can also start or stop the visuals. Settings and diagnostics
 are saved under %LOCALAPPDATA%\MusicScape.
-

@@ -1,231 +1,106 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         x:Class="MusicScape.UI.SettingsWindow"
-        Title="MusicScape" Width="1050" Height="740" MinWidth="785" MinHeight="620"
+        Title="MusicScape" Width="1120" Height="760" MinWidth="860" MinHeight="640"
         WindowStartupLocation="CenterScreen" Background="#151219" Foreground="#FFF4F3"
         FontFamily="avares://Avalonia.Fonts.Inter/Assets#Inter" Icon="avares://MusicScape/Assets/MusicScape.ico">
   <Window.Styles>
     <Style Selector="TextBlock.muted"><Setter Property="Foreground" Value="#B8A9BC" /></Style>
-    <Style Selector="TextBlock.eyebrow">
-      <Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="LetterSpacing" Value="1.45" /><Setter Property="Foreground" Value="#CBB4C8" />
-    </Style>
-    <Style Selector="TextBlock.section">
-      <Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="SemiBold" />
-    </Style>
-    <Style Selector="TextBlock.value">
-      <Setter Property="Foreground" Value="#EAB9C5" /><Setter Property="FontSize" Value="11" />
-      <Setter Property="VerticalAlignment" Value="Center" />
-    </Style>
-    <Style Selector="Border.card">
-      <Setter Property="Background" Value="#211B26" /><Setter Property="BorderBrush" Value="#342B3A" />
-      <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="13" />
-    </Style>
-    <Style Selector="Button.action">
-      <Setter Property="Background" Value="#F5C6C0" /><Setter Property="Foreground" Value="#291A28" />
-      <Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="9" />
-      <Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Padding" Value="15,10" />
-    </Style>
-    <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#FFDDD2" /><Setter Property="Foreground" Value="#291A28" />
-    </Style>
-    <Style Selector="Button.action:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#E0A8B0" /><Setter Property="Foreground" Value="#291A28" />
-    </Style>
-    <Style Selector="Button.quiet">
-      <Setter Property="Background" Value="#251E2B" /><Setter Property="BorderBrush" Value="#4A3A4E" />
-      <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="8" />
-      <Setter Property="Padding" Value="12,9" />
-    </Style>
-    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="#36283B" /><Setter Property="BorderBrush" Value="#72556B" />
-    </Style>
-    <Style Selector="ComboBox">
-      <Setter Property="CornerRadius" Value="7" /><Setter Property="Background" Value="#19151E" />
-      <Setter Property="BorderBrush" Value="#47374B" /><Setter Property="MinHeight" Value="32" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-    </Style>
-    <Style Selector="ToggleSwitch">
-      <Setter Property="Padding" Value="0" /><Setter Property="OffContent" Value="" />
-      <Setter Property="OnContent" Value="" /><Setter Property="MinWidth" Value="44" />
-    </Style>
-    <Style Selector="Border.key">
-      <Setter Property="Background" Value="#251E2A" /><Setter Property="BorderBrush" Value="#44364A" />
-      <Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="5" />
-      <Setter Property="Padding" Value="6,3" />
-    </Style>
-    <Style Selector="Border.key > TextBlock">
-      <Setter Property="FontSize" Value="10" /><Setter Property="Foreground" Value="#E8D2E0" />
-    </Style>
+    <Style Selector="TextBlock.eyebrow"><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="LetterSpacing" Value="1.45" /><Setter Property="Foreground" Value="#CBB4C8" /></Style>
+    <Style Selector="TextBlock.section"><Setter Property="FontSize" Value="16" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+    <Style Selector="TextBlock.value"><Setter Property="Foreground" Value="#EAB9C5" /><Setter Property="FontSize" Value="11" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="Border.card"><Setter Property="Background" Value="#211B26" /><Setter Property="BorderBrush" Value="#342B3A" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="13" /></Style>
+    <Style Selector="Border.subcard"><Setter Property="Background" Value="#19151E" /><Setter Property="BorderBrush" Value="#3A2E42" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="10" /></Style>
+    <Style Selector="Button.action"><Setter Property="Background" Value="#F5C6C0" /><Setter Property="Foreground" Value="#291A28" /><Setter Property="BorderThickness" Value="0" /><Setter Property="CornerRadius" Value="9" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Padding" Value="15,10" /></Style>
+    <Style Selector="Button.action:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#FFDDD2" /><Setter Property="Foreground" Value="#291A28" /></Style>
+    <Style Selector="Button.quiet"><Setter Property="Background" Value="#251E2B" /><Setter Property="BorderBrush" Value="#4A3A4E" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="12,9" /></Style>
+    <Style Selector="Button.quiet:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="#36283B" /><Setter Property="BorderBrush" Value="#72556B" /></Style>
+    <Style Selector="ComboBox"><Setter Property="CornerRadius" Value="7" /><Setter Property="Background" Value="#19151E" /><Setter Property="BorderBrush" Value="#47374B" /><Setter Property="MinHeight" Value="32" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+    <Style Selector="ToggleSwitch"><Setter Property="Padding" Value="0" /><Setter Property="OffContent" Value="" /><Setter Property="OnContent" Value="" /><Setter Property="MinWidth" Value="44" /></Style>
+    <Style Selector="Border.key"><Setter Property="Background" Value="#251E2A" /><Setter Property="BorderBrush" Value="#44364A" /><Setter Property="BorderThickness" Value="1" /><Setter Property="CornerRadius" Value="5" /><Setter Property="Padding" Value="6,3" /></Style>
+    <Style Selector="Border.key > TextBlock"><Setter Property="FontSize" Value="10" /><Setter Property="Foreground" Value="#E8D2E0" /></Style>
   </Window.Styles>
 
   <Grid Margin="30,25,30,18" RowDefinitions="Auto,*,Auto,Auto">
     <Grid ColumnDefinitions="*,Auto" Margin="0,0,0,23">
       <StackPanel Orientation="Horizontal" Spacing="13" VerticalAlignment="Center">
-        <Border Width="47" Height="47" CornerRadius="12" Background="#2B1F31" BorderBrush="#503C53" BorderThickness="1">
-          <PathIcon Width="25" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F9C5BC"
-                    Data="M0,14 L5,14 8,8 11,19 15,4 19,21 22,11 26,14 30,14" />
-        </Border>
-        <StackPanel VerticalAlignment="Center" Spacing="3">
-          <TextBlock Text="MusicScape" FontSize="27" FontWeight="SemiBold" LetterSpacing="-0.8" />
-          <TextBlock Text="Desktop music visuals" Foreground="#C2AFC1" FontSize="12" />
-        </StackPanel>
+        <Border Width="47" Height="47" CornerRadius="12" Background="#2B1F31" BorderBrush="#503C53" BorderThickness="1"><PathIcon Width="25" Height="24" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F9C5BC" Data="M0,14 L5,14 8,8 11,19 15,4 19,21 22,11 26,14 30,14" /></Border>
+        <StackPanel VerticalAlignment="Center" Spacing="3"><TextBlock Text="MusicScape" FontSize="27" FontWeight="SemiBold" LetterSpacing="-0.8" /><TextBlock Text="Desktop music visuals" Foreground="#C2AFC1" FontSize="12" /></StackPanel>
       </StackPanel>
       <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
         <Button x:Name="PreviewButton" Classes="quiet" Content="Preview" ToolTip.Tip="Open a silent visual demo" />
-        <Button x:Name="StartButton" Classes="action">
-          <StackPanel Orientation="Horizontal" Spacing="8">
-            <PathIcon Width="11" Height="11" Data="M0,0 L10,5.5 0,11 Z" />
-            <TextBlock x:Name="StartLabel" Text="Start visuals" />
-          </StackPanel>
-        </Button>
+        <ComboBox x:Name="PreviewSourceChoice" Width="132" AutomationProperties.Name="Preview source"><ComboBoxItem>Simulated music</ComboBoxItem><ComboBoxItem>Current music</ComboBoxItem></ComboBox>
+        <Button x:Name="ExpandPreviewButton" Classes="quiet" Content="Enlarge" ToolTip.Tip="Open the live preview in a larger window" />
+        <Button x:Name="StartButton" Classes="action"><StackPanel Orientation="Horizontal" Spacing="8"><PathIcon Width="11" Height="11" Data="M0,0 L10,5.5 0,11 Z" /><TextBlock x:Name="StartLabel" Text="Start visuals" /></StackPanel></Button>
       </StackPanel>
     </Grid>
 
-    <Grid Grid.Row="1" ColumnDefinitions="1.65*,22,1*">
+    <Grid Grid.Row="1" ColumnDefinitions="1.58*,22,1.08*">
       <Grid RowDefinitions="*,15,Auto">
         <Border Classes="card" ClipToBounds="True" Background="#22142D" CornerRadius="15">
           <Grid>
-            <ContentControl x:Name="PreviewHost" ClipToBounds="True"
-                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
-            <Border VerticalAlignment="Bottom" Height="140" IsHitTestVisible="False">
-              <Border.Background>
-                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                  <GradientStop Color="#00120D18" Offset="0" /><GradientStop Color="#E6120D18" Offset="1" />
-                </LinearGradientBrush>
-              </Border.Background>
-            </Border>
-            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17" CornerRadius="6"
-                    Background="#B422192B" BorderBrush="#80A07B9D" BorderThickness="1" Padding="9,6">
-              <StackPanel Orientation="Horizontal" Spacing="7">
-                <Ellipse Width="5" Height="5" Fill="#FFC7BC" VerticalAlignment="Center" />
-                <TextBlock Classes="eyebrow" Text="SCENE PREVIEW" Foreground="#F7DDE5" FontSize="9" />
-              </StackPanel>
-            </Border>
-            <StackPanel VerticalAlignment="Bottom" Margin="20,0,20,19" Spacing="4" IsHitTestVisible="False">
-              <TextBlock x:Name="PreviewTitle" Text="Corona" FontSize="45" LineHeight="48"
-                         FontFamily="avares://MusicScape/Assets#Instrument Serif" Foreground="#FFE9E7" />
-              <TextBlock x:Name="PreviewDetail" Text="A luminous eclipse with drifting embers."
-                         FontSize="12" Foreground="#EFCDD8" TextWrapping="Wrap" />
-            </StackPanel>
+            <ContentControl x:Name="PreviewHost" ClipToBounds="True" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+            <Border VerticalAlignment="Bottom" Height="140" IsHitTestVisible="False"><Border.Background><LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%"><GradientStop Color="#00120D18" Offset="0" /><GradientStop Color="#E6120D18" Offset="1" /></LinearGradientBrush></Border.Background></Border>
+            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="17" CornerRadius="6" Background="#B422192B" BorderBrush="#80A07B9D" BorderThickness="1" Padding="9,6"><StackPanel Orientation="Horizontal" Spacing="7"><Ellipse Width="5" Height="5" Fill="#FFC7BC" VerticalAlignment="Center" /><TextBlock Classes="eyebrow" Text="LIVE PREVIEW" Foreground="#F7DDE5" FontSize="9" /></StackPanel></Border>
+            <StackPanel VerticalAlignment="Bottom" Margin="20,0,20,19" Spacing="4" IsHitTestVisible="False"><TextBlock x:Name="PreviewTitle" Text="Corona" FontSize="45" LineHeight="48" FontFamily="avares://MusicScape/Assets#Instrument Serif" Foreground="#FFE9E7" /><TextBlock x:Name="PreviewDetail" Text="A luminous eclipse with drifting embers." FontSize="12" Foreground="#EFCDD8" TextWrapping="Wrap" /></StackPanel>
           </Grid>
         </Border>
         <Border Grid.Row="2" Classes="card" Padding="15,13">
           <Grid ColumnDefinitions="Auto,*,Auto">
-            <Border Height="37" Width="37" CornerRadius="9" Background="#38283C" Margin="0,0,11,0" VerticalAlignment="Center">
-              <PathIcon Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center"
-                        Foreground="#F2BCBD" Data="M6,2 L18,0 18,14 A4,4 0 1 1 16,11 L16,4 8,6 8,16 A4,4 0 1 1 6,13 Z" />
-            </Border>
-            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
-              <TextBlock Text="NOW PLAYING" Classes="eyebrow" FontSize="9" />
-              <TextBlock x:Name="TrackTitle" Text="Waiting for a media session" FontSize="13"
-                         FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-              <TextBlock x:Name="TrackDetail" Text="Start music in your usual player" FontSize="11" Classes="muted"
-                         TextTrimming="CharacterEllipsis" />
-            </StackPanel>
-            <Border Grid.Column="2" CornerRadius="8" Background="#2E2536" Padding="8,5"
-                    VerticalAlignment="Center" Margin="7,0,0,0">
-              <TextBlock x:Name="TrackState" Text="READY" FontSize="9" LetterSpacing="0.75" Foreground="#E5C6E3" />
-            </Border>
+            <Border Height="37" Width="37" CornerRadius="9" Background="#38283C" Margin="0,0,11,0" VerticalAlignment="Center"><PathIcon Width="15" Height="15" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="#F2BCBD" Data="M6,2 L18,0 18,14 A4,4 0 1 1 16,11 L16,4 8,6 8,16 A4,4 0 1 1 6,13 Z" /></Border>
+            <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center"><TextBlock Text="NOW PLAYING" Classes="eyebrow" FontSize="9" /><TextBlock x:Name="TrackTitle" Text="Waiting for a media session" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" /><TextBlock x:Name="TrackDetail" Text="Start music in your usual player" FontSize="11" Classes="muted" TextTrimming="CharacterEllipsis" /></StackPanel>
+            <Border Grid.Column="2" CornerRadius="8" Background="#2E2536" Padding="8,5" VerticalAlignment="Center" Margin="7,0,0,0"><TextBlock x:Name="TrackState" Text="READY" FontSize="9" LetterSpacing="0.75" Foreground="#E5C6E3" /></Border>
           </Grid>
         </Border>
       </Grid>
 
       <Border Grid.Column="2" Classes="card" ClipToBounds="True">
-        <ScrollViewer x:Name="PreferencesScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
-          <StackPanel Margin="17,16,17,17" Spacing="11">
-            <TextBlock Text="Display" Classes="section" />
-            <Grid ColumnDefinitions="*,9,*" RowDefinitions="Auto,Auto">
-              <TextBlock Text="Mode" FontSize="11" Classes="muted" Margin="0,0,0,5" />
-              <TextBlock Grid.Column="2" Text="Monitors" FontSize="11" Classes="muted" Margin="0,0,0,5" />
-              <ComboBox Grid.Row="1" x:Name="ModeChoice" AutomationProperties.Name="Display mode">
-                <ComboBoxItem>Fullscreen</ComboBoxItem><ComboBoxItem>Overlay</ComboBoxItem>
-              </ComboBox>
-              <ComboBox Grid.Row="1" Grid.Column="2" x:Name="MonitorChoice" AutomationProperties.Name="Monitor coverage">
-                <ComboBoxItem>All</ComboBoxItem><ComboBoxItem>Primary</ComboBoxItem>
-              </ComboBox>
-            </Grid>
-            <Grid ColumnDefinitions="*,9,*" RowDefinitions="Auto,Auto">
-              <TextBlock Text="Scene" FontSize="11" Classes="muted" Margin="0,0,0,5" />
-              <TextBlock Grid.Column="2" Text="Frame rate" FontSize="11" Classes="muted" Margin="0,0,0,5" />
-              <ComboBox Grid.Row="1" x:Name="SceneChoice" AutomationProperties.Name="Visual scene">
-                <ComboBoxItem>Automatic</ComboBoxItem><ComboBoxItem>Corona</ComboBoxItem>
-                <ComboBoxItem>Tides</ComboBoxItem><ComboBoxItem>Prism</ComboBoxItem><ComboBoxItem>Orbit</ComboBoxItem>
-              </ComboBox>
-              <ComboBox Grid.Row="1" Grid.Column="2" x:Name="RateChoice" AutomationProperties.Name="Fullscreen frame rate">
-                <ComboBoxItem>60 FPS</ComboBoxItem><ComboBoxItem>30 FPS</ComboBoxItem>
-              </ComboBox>
-            </Grid>
-            <Grid x:Name="OpacityRow" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
-              <TextBlock Text="Overlay opacity" FontSize="12" VerticalAlignment="Center" />
-              <TextBlock x:Name="OpacityValue" Grid.Column="1" Classes="value" />
-              <Slider x:Name="OpacitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="15" Maximum="100"
-                      AutomationProperties.Name="Overlay opacity" />
-            </Grid>
+        <TabControl x:Name="OverlaySettingsPanel" TabStripPlacement="Top" HorizontalContentAlignment="Stretch">
+          <TabItem Header="General"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="17,16,17,20" Spacing="13">
+            <TextBlock Text="General" Classes="section" /><TextBlock Text="Choose how MusicScape behaves and how you reach it while it is running." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="10"><TextBlock Text="Display" Classes="eyebrow" /><Grid ColumnDefinitions="*,9,*" RowDefinitions="Auto,Auto"><TextBlock Text="Mode" FontSize="11" Classes="muted" Margin="0,0,0,5" /><TextBlock Grid.Column="2" Text="Monitors" FontSize="11" Classes="muted" Margin="0,0,0,5" /><ComboBox Grid.Row="1" x:Name="ModeChoice" AutomationProperties.Name="Display mode"><ComboBoxItem>Fullscreen</ComboBoxItem><ComboBoxItem>Overlay</ComboBoxItem></ComboBox><ComboBox Grid.Row="1" Grid.Column="2" x:Name="MonitorChoice" AutomationProperties.Name="Monitor coverage"><ComboBoxItem>All</ComboBoxItem><ComboBoxItem>Primary</ComboBoxItem></ComboBox></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="10"><TextBlock Text="What is shown" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Animated lyrics" FontSize="12" VerticalAlignment="Center" /><ToggleSwitch x:Name="LyricsSwitch" Grid.Column="1" AutomationProperties.Name="Animated lyrics" /><TextBlock Grid.Row="1" Text="Show song titles" FontSize="12" VerticalAlignment="Center" /><ToggleSwitch x:Name="TitleSwitch" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Show song titles" /></Grid><TextBlock Text="The system tray remains available for opening settings, starting/stopping visuals, previewing, switching mode, and exiting." Classes="muted" FontSize="10" TextWrapping="Wrap" /></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="10"><TextBlock Text="Keyboard shortcuts" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Toggle visuals" FontSize="12" VerticalAlignment="Center" /><TextBox x:Name="ToggleShortcutBox" Grid.Column="1" Width="122" Watermark="Ctrl+Alt+M" AutomationProperties.Name="Toggle visuals shortcut" /><TextBlock Grid.Row="1" Text="Emergency exit" FontSize="12" VerticalAlignment="Center" /><TextBox x:Name="ExitShortcutBox" Grid.Row="1" Grid.Column="1" Width="122" Watermark="Ctrl+Alt+Esc" AutomationProperties.Name="Emergency exit shortcut" /></Grid><TextBlock Text="Use combinations such as Ctrl+Alt+M, Shift+Alt+M, or Ctrl+Alt+F12. Changes are checked when saved." Classes="muted" FontSize="10" TextWrapping="Wrap" /></StackPanel></Border>
+          </StackPanel></ScrollViewer></TabItem>
 
-            <Border Height="1" Background="#3A2F40" Margin="0,0,0,1" />
-            <TextBlock Text="Motion and light" Classes="section" />
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto">
-              <TextBlock Text="Audio response" FontSize="12" VerticalAlignment="Center" />
-              <TextBlock x:Name="IntensityValue" Grid.Column="1" Classes="value" />
-              <Slider x:Name="IntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
-                      AutomationProperties.Name="Audio response" />
-              <TextBlock Grid.Row="2" Text="Flash intensity" FontSize="12" VerticalAlignment="Center" />
-              <TextBlock x:Name="FlashValue" Grid.Row="2" Grid.Column="1" Classes="value" />
-              <Slider x:Name="FlashSlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100"
-                      AutomationProperties.Name="Flash intensity" />
-            </Grid>
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,-5,0,0">
-              <TextBlock Text="Rapid flashing" FontSize="12" VerticalAlignment="Center" />
-              <ToggleSwitch x:Name="RapidSwitch" Grid.Column="1" AutomationProperties.Name="Rapid flashing"
-                            ToolTip.Tip="Opt into brief bright flashes and glitches on beats" />
-              <TextBlock Grid.Row="1" Text="Reduced motion" FontSize="12" VerticalAlignment="Center" />
-              <ToggleSwitch x:Name="MotionSwitch" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Reduced motion" />
-            </Grid>
+          <TabItem Header="Appearance"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="17,16,17,20" Spacing="13">
+            <TextBlock Text="Appearance" Classes="section" /><TextBlock Text="Set the emotional direction of the scene. Automatic follows the detected music." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Vibe profile" FontSize="12" VerticalAlignment="Center" /><ComboBox Grid.Column="1" x:Name="VibeChoice" Width="145" AutomationProperties.Name="Musical vibe"><ComboBoxItem>Automatic</ComboBoxItem><ComboBoxItem>Aggressive</ComboBoxItem><ComboBoxItem>Emotional</ComboBoxItem><ComboBoxItem>Dreamy</ComboBoxItem><ComboBoxItem>Dark</ComboBoxItem><ComboBoxItem>Energetic</ComboBoxItem><ComboBoxItem>Calm</ComboBoxItem><ComboBoxItem>Cinematic</ComboBoxItem></ComboBox><TextBlock Grid.Row="1" Text="Visual preset" FontSize="12" VerticalAlignment="Center" /><ComboBox Grid.Row="1" Grid.Column="1" x:Name="PresetChoice" Width="145" AutomationProperties.Name="Visual intensity preset"><ComboBoxItem>Custom</ComboBoxItem><ComboBoxItem>Minimal</ComboBoxItem><ComboBoxItem>Subtle</ComboBoxItem><ComboBoxItem>Balanced</ComboBoxItem><ComboBoxItem>Immersive</ComboBoxItem><ComboBoxItem>Intense</ComboBoxItem></ComboBox><TextBlock Grid.Row="2" Text="Visual scene" FontSize="12" VerticalAlignment="Center" /><ComboBox Grid.Row="2" Grid.Column="1" x:Name="SceneChoice" Width="145" AutomationProperties.Name="Visual scene"><ComboBoxItem>Automatic</ComboBoxItem><ComboBoxItem>Corona</ComboBoxItem><ComboBoxItem>Tides</ComboBoxItem><ComboBoxItem>Prism</ComboBoxItem><ComboBoxItem>Orbit</ComboBoxItem></ComboBox><TextBlock Grid.Row="3" Text="Overlay opacity" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="OpacityValue" Grid.Row="3" Grid.Column="1" Classes="value" /><Slider x:Name="OpacitySlider" Grid.Row="4" Grid.ColumnSpan="2" Minimum="15" Maximum="100" AutomationProperties.Name="Overlay opacity" /><TextBlock Grid.Row="5" Grid.ColumnSpan="2" Text="Opacity affects only desktop overlay mode." Classes="muted" FontSize="10" /></Grid>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Global response" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Master visual intensity" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="VisualIntensityValue" Grid.Column="1" Classes="value" /><Slider x:Name="VisualIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Master visual intensity" /><TextBlock Grid.Row="2" Text="Audio response" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="IntensityValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="IntensitySlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Audio response" /><TextBlock Grid.Row="4" Text="Event response" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="EventResponseValue" Grid.Row="4" Grid.Column="1" Classes="value" /><Slider x:Name="EventResponseSlider" Grid.Row="5" Grid.ColumnSpan="2" Minimum="0" Maximum="200" AutomationProperties.Name="Event response" /><TextBlock Grid.Row="6" Text="Flash intensity" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="FlashValue" Grid.Row="6" Grid.Column="1" Classes="value" /><Slider x:Name="FlashSlider" Grid.Row="7" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Flash intensity" /><TextBlock Grid.Row="8" Text="Circular pulse" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="PulseValue" Grid.Row="8" Grid.Column="1" Classes="value" /><Slider x:Name="PulseSlider" Grid.Row="9" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Circular pulse intensity" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Color and motion" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto"><TextBlock Text="Edge atmosphere width" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="EdgeWidthValue" Grid.Column="1" Classes="value" /><Slider x:Name="EdgeWidthSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="3" Maximum="34" AutomationProperties.Name="Edge effect width" ToolTip.Tip="How far the atmosphere reaches inward from each edge" /><TextBlock Grid.Row="2" Text="Color saturation" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="ColorSaturationValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="ColorSaturationSlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="180" AutomationProperties.Name="Color saturation" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Animation amplitude" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="AnimationAmplitudeValue" Grid.Column="1" Classes="value" /><Slider x:Name="AnimationAmplitudeSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="200" AutomationProperties.Name="Animation amplitude" /></Grid></StackPanel></Border>
+          </StackPanel></ScrollViewer></TabItem>
 
-            <Border Height="1" Background="#3A2F40" />
-            <TextBlock Text="Lyrics and title" Classes="section" />
-            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" Margin="0,-7,0,0">
-              <TextBlock Text="Animated lyrics" FontSize="12" VerticalAlignment="Center" />
-              <ToggleSwitch x:Name="LyricsSwitch" Grid.Column="1" AutomationProperties.Name="Animated lyrics" />
-              <TextBlock Grid.Row="1" Text="Show song titles" FontSize="12" VerticalAlignment="Center" />
-              <ToggleSwitch x:Name="TitleSwitch" Grid.Row="1" Grid.Column="1" AutomationProperties.Name="Show song titles" />
-            </Grid>
-            <TextBlock x:Name="LyricsStatus" Text="Automatic lookup starts when a song is detected; manual .lrc files remain supported."
-                       Classes="muted" FontSize="11" TextWrapping="Wrap" />
-            <WrapPanel ItemSpacing="6" LineSpacing="6">
-              <Button x:Name="FolderButton" Classes="quiet" Content="Choose folder" Padding="9,6" FontSize="11" />
-              <Button x:Name="LinkButton" Classes="quiet" Content="Link .lrc" Padding="9,6" FontSize="11"
-                      ToolTip.Tip="Associate a timestamped file with the current song" />
-              <Button x:Name="ClearFolderButton" Classes="quiet" Content="Clear folder" Padding="9,6" FontSize="11" />
-              <Button x:Name="UnlinkButton" Classes="quiet" Content="Unlink .lrc" Padding="9,6" FontSize="11" />
-            </WrapPanel>
-            <TextBlock x:Name="LyricsFolder" Classes="muted" FontSize="10" TextTrimming="CharacterEllipsis" />
-            <Grid ColumnDefinitions="*,118" VerticalAlignment="Center">
-              <TextBlock Text="Lyrics offset (ms)" FontSize="12" VerticalAlignment="Center" />
-              <NumericUpDown x:Name="OffsetBox" Grid.Column="1" Minimum="-3000" Maximum="3000"
-                             Increment="100" FormatString="0" AutomationProperties.Name="Lyrics offset in milliseconds"
-                             ToolTip.Tip="Positive values display lyrics earlier" />
-            </Grid>
-          </StackPanel>
-        </ScrollViewer>
+          <TabItem Header="Visual Effects"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="17,16,17,20" Spacing="9">
+            <TextBlock Text="Visual Effects" Classes="section" /><TextBlock Text="Each layer is independent. Turn an effect off to remove it completely; expand an enabled layer to tune it." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <Expander x:Name="WaveEffectExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Wave border" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="The original rhythmic border wave" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="WaveEffectSwitch" Grid.Column="1" AutomationProperties.Name="Wave border effect" /></Grid></Expander.Header><Border Padding="12"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Effect intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="WaveEffectIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Wave border intensity" /></Grid></Border></Expander>
+            <Expander x:Name="AmbientGlowExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Ambient glow" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Soft edge lighting that fades inward" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="AmbientGlowEffectSwitch" Grid.Column="1" AutomationProperties.Name="Ambient glow effect" /></Grid></Expander.Header><Border Padding="12"><StackPanel Spacing="8"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Effect intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="AmbientGlowIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Ambient glow intensity" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Lighting response" FontSize="12" /><TextBlock x:Name="EdgeLightingValue" Grid.Column="1" Classes="value" /><Slider x:Name="EdgeLightingSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="180" AutomationProperties.Name="Edge lighting" /></Grid></StackPanel></Border></Expander>
+            <Expander x:Name="NeonOutlineExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Neon outlines" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Defined edge lines for kicks and intensity" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="NeonOutlineEffectSwitch" Grid.Column="1" AutomationProperties.Name="Neon outlines effect" /></Grid></Expander.Header><Border Padding="12"><StackPanel Spacing="8"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Layer intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="NeonOutlineIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Neon outlines intensity" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Outline intensity" FontSize="12" /><TextBlock x:Name="OutlineIntensityValue" Grid.Column="1" Classes="value" /><Slider x:Name="OutlineIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Edge outline intensity" /><TextBlock Grid.Row="2" Text="Thickness" FontSize="12" /><TextBlock x:Name="OutlineThicknessValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="OutlineThicknessSlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Edge outline thickness" /><TextBlock Grid.Row="4" Text="Glow" FontSize="12" /><TextBlock x:Name="OutlineGlowValue" Grid.Row="4" Grid.Column="1" Classes="value" /><Slider x:Name="OutlineGlowSlider" Grid.Row="5" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Edge outline glow" /></Grid></StackPanel></Border></Expander>
+            <Expander x:Name="EnergyBurstExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Energy bursts" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Localized impact lighting for strong accents" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="EnergyBurstEffectSwitch" Grid.Column="1" AutomationProperties.Name="Energy bursts effect" /></Grid></Expander.Header><Border Padding="12"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Effect intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="EnergyBurstIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Energy bursts intensity" /></Grid></Border></Expander>
+            <Expander x:Name="AuroraExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Aurora ribbons" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Slow, fluid atmospheric light" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="AuroraEffectSwitch" Grid.Column="1" AutomationProperties.Name="Aurora ribbons effect" /></Grid></Expander.Header><Border Padding="12"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Effect intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="AuroraIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Aurora ribbons intensity" /></Grid></Border></Expander>
+            <Expander x:Name="EmberExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Embers" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Small edge particles driven by percussion" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="EmberEffectSwitch" Grid.Column="1" AutomationProperties.Name="Embers effect" /></Grid></Expander.Header><Border Padding="12"><StackPanel Spacing="8"><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Effect intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="EmberIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Embers intensity" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Particle density" FontSize="12" /><TextBlock x:Name="ParticleValue" Grid.Column="1" Classes="value" /><Slider x:Name="ParticleSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Particle density" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Particle size" FontSize="12" /><TextBlock x:Name="ParticleSizeValue" Grid.Column="1" Classes="value" /><Slider x:Name="ParticleSizeSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="25" Maximum="250" AutomationProperties.Name="Particle size" /></Grid></StackPanel></Border></Expander>
+            <Expander x:Name="LightningExpander" Classes="subcard"><Expander.Header><Grid ColumnDefinitions="*,Auto"><StackPanel><TextBlock Text="Lightning fractures" FontSize="13" FontWeight="SemiBold" /><TextBlock Text="Rare, intentional strikes for intense passages" Classes="muted" FontSize="10" /></StackPanel><ToggleSwitch x:Name="LightningFractureEffectSwitch" Grid.Column="1" AutomationProperties.Name="Lightning fractures effect" /></Grid></Expander.Header><Border Padding="12"><StackPanel Spacing="9"><TextBlock Text="Lightning behavior" Classes="eyebrow" /><ComboBox x:Name="LightningModeChoice" AutomationProperties.Name="Lightning behavior"><ComboBoxItem>Impact — occasional dramatic strikes</ComboBoxItem><ComboBoxItem>Reactive — follows ongoing energy</ComboBoxItem></ComboBox><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Layer intensity" FontSize="12" /><TextBlock Text="0–100%" Grid.Column="1" Classes="value" /><Slider x:Name="LightningFractureIntensitySlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning fractures intensity" /><TextBlock Grid.Row="2" Text="Activation sensitivity" FontSize="12" /><TextBlock Grid.Row="2" Grid.Column="1" Text="Higher = easier to trigger" Classes="value" /><Slider x:Name="LightningSensitivitySlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning activation sensitivity" /><TextBlock Grid.Row="4" Text="Strike frequency" FontSize="12" /><TextBlock Grid.Row="4" Grid.Column="1" Text="Rare → frequent" Classes="value" /><Slider x:Name="LightningFrequencySlider" Grid.Row="5" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning strike frequency" /><TextBlock Grid.Row="6" Text="Minimum length" FontSize="12" /><Slider x:Name="LightningMinLengthSlider" Grid.Row="7" Grid.ColumnSpan="2" Minimum="8" Maximum="90" AutomationProperties.Name="Lightning minimum length" /><TextBlock Grid.Row="8" Text="Maximum length" FontSize="12" /><Slider x:Name="LightningMaxLengthSlider" Grid.Row="9" Grid.ColumnSpan="2" Minimum="12" Maximum="100" AutomationProperties.Name="Lightning maximum length" /><TextBlock Grid.Row="10" Text="Thickness" FontSize="12" /><Slider x:Name="LightningThicknessSlider" Grid.Row="11" Grid.ColumnSpan="2" Minimum="5" Maximum="100" AutomationProperties.Name="Lightning thickness" /><TextBlock Grid.Row="12" Text="Branching" FontSize="12" /><Slider x:Name="LightningBranchingSlider" Grid.Row="13" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning branching" /><TextBlock Grid.Row="14" Text="Glow intensity" FontSize="12" /><Slider x:Name="LightningGlowSlider" Grid.Row="15" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning glow intensity" /><TextBlock Grid.Row="16" Text="Fade duration" FontSize="12" /><Slider x:Name="LightningFadeSlider" Grid.Row="17" Grid.ColumnSpan="2" Minimum="8" Maximum="100" AutomationProperties.Name="Lightning fade duration" /><TextBlock Grid.Row="18" Text="Reactive length" FontSize="12" /><Slider x:Name="LightningReactiveLengthSlider" Grid.Row="19" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lightning reactive length" /><TextBlock Grid.Row="20" Text="Edge coverage" FontSize="12" /><Slider x:Name="LightningEdgeCoverageSlider" Grid.Row="21" Grid.ColumnSpan="2" Minimum="10" Maximum="100" AutomationProperties.Name="Lightning edge coverage" /></Grid><TextBlock Text="Rapid flashing remains a separate safety opt-in under Performance &amp; Accessibility and is off by default." Classes="muted" FontSize="10" TextWrapping="Wrap" /></StackPanel></Border></Expander>
+          </StackPanel></ScrollViewer></TabItem>
+
+          <TabItem Header="Lyrics"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="17,16,17,20" Spacing="11">
+            <TextBlock Text="Lyrics" Classes="section" /><TextBlock Text="Typography, synchronization, placement, and movement are previewed live on the left." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Font size" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="LyricSizeValue" Grid.Column="1" Classes="value" /><Slider x:Name="LyricSizeSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="22" Maximum="92" AutomationProperties.Name="Lyric font size" /><TextBlock Grid.Row="2" Text="Typography intensity" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="TypographyValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="TypographySlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Typography intensity" /><TextBlock Grid.Row="4" Text="Lyric opacity" FontSize="12" VerticalAlignment="Center" /><TextBlock x:Name="LyricOpacityValue" Grid.Row="4" Grid.Column="1" Classes="value" /><Slider x:Name="LyricOpacitySlider" Grid.Row="5" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lyric opacity" /></Grid>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Placement" Classes="eyebrow" /><Grid ColumnDefinitions="*,9,*" RowDefinitions="Auto,Auto"><TextBlock Text="Position" Classes="muted" FontSize="11" /><TextBlock Grid.Column="2" Text="Alignment" Classes="muted" FontSize="11" /><ComboBox Grid.Row="1" x:Name="LyricPositionChoice" AutomationProperties.Name="Lyric placement"><ComboBoxItem>Adaptive position</ComboBoxItem><ComboBoxItem>Top-left corner</ComboBoxItem><ComboBoxItem>Top-right corner</ComboBoxItem><ComboBoxItem>Bottom-left corner</ComboBoxItem><ComboBoxItem>Bottom-right corner</ComboBoxItem><ComboBoxItem>Top edge</ComboBoxItem><ComboBoxItem>Bottom edge</ComboBoxItem><ComboBoxItem>Left edge</ComboBoxItem><ComboBoxItem>Right edge</ComboBoxItem><ComboBoxItem>Custom position</ComboBoxItem></ComboBox><ComboBox Grid.Row="1" Grid.Column="2" x:Name="AlignmentChoice" AutomationProperties.Name="Lyric alignment"><ComboBoxItem>Automatic</ComboBoxItem><ComboBoxItem>Left</ComboBoxItem><ComboBoxItem>Center</ComboBoxItem><ComboBoxItem>Right</ComboBoxItem></ComboBox></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto"><TextBlock Text="Custom horizontal position" FontSize="12" /><TextBlock x:Name="LyricPositionXValue" Grid.Column="1" Classes="value" /><Slider x:Name="LyricPositionXSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="5" Maximum="95" AutomationProperties.Name="Custom lyric horizontal position" /><TextBlock Grid.Row="2" Text="Custom vertical position" FontSize="12" /><TextBlock x:Name="LyricPositionYValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="LyricPositionYSlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="5" Maximum="95" AutomationProperties.Name="Custom lyric vertical position" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Formatting and synchronization" Classes="eyebrow" /><Grid ColumnDefinitions="*,9,*" RowDefinitions="Auto,Auto"><TextBlock Text="Maximum words" Classes="muted" FontSize="11" /><TextBlock Grid.Column="2" Text="Visible lines" Classes="muted" FontSize="11" /><ComboBox Grid.Row="1" x:Name="MaxWordsChoice" AutomationProperties.Name="Maximum lyric words"><ComboBoxItem>4 words</ComboBoxItem><ComboBoxItem>6 words</ComboBoxItem><ComboBoxItem>8 words</ComboBoxItem></ComboBox><ComboBox Grid.Row="1" Grid.Column="2" x:Name="MaxLinesChoice" AutomationProperties.Name="Maximum visible lyric lines"><ComboBoxItem>1 line</ComboBoxItem><ComboBoxItem>2 lines</ComboBoxItem><ComboBoxItem>3 lines</ComboBoxItem><ComboBoxItem>4 lines</ComboBoxItem></ComboBox></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Split long lines" FontSize="12" /><ToggleSwitch x:Name="LimitWordsSwitch" Grid.Column="1" AutomationProperties.Name="Split long lyric lines" /><TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="When off, the complete source line and original timestamp are preserved." Classes="muted" FontSize="10" TextWrapping="Wrap" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Progressive multiline" FontSize="12" /><ToggleSwitch x:Name="ProgressiveSwitch" Grid.Column="1" AutomationProperties.Name="Progressive multiline lyrics" /><TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Reveal timed phrase segments cumulatively within a source line." Classes="muted" FontSize="10" TextWrapping="Wrap" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Lyrics offset (ms)" FontSize="12" /><NumericUpDown x:Name="OffsetBox" Grid.Column="1" Width="118" Minimum="-3000" Maximum="3000" Increment="100" FormatString="0" AutomationProperties.Name="Lyrics offset in milliseconds" ToolTip.Tip="Positive values display lyrics earlier" /><TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Positive values display lyrics earlier." Classes="muted" FontSize="10" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Line spacing" FontSize="12" /><TextBlock x:Name="LineSpacingValue" Grid.Column="1" Classes="value" /><Slider x:Name="LineSpacingSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lyric line spacing" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Movement and animation" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto"><TextBlock Text="Movement mode" FontSize="12" /><ComboBox Grid.Column="1" x:Name="LyricMovementModeChoice" Width="125" AutomationProperties.Name="Lyric movement mode"><ComboBoxItem>Static</ComboBoxItem><ComboBoxItem>Drift</ComboBoxItem><ComboBoxItem>Slide</ComboBoxItem><ComboBoxItem>Adaptive</ComboBoxItem></ComboBox><TextBlock Grid.Row="2" Text="Movement distance" FontSize="12" /><TextBlock x:Name="LyricMovementValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="LyricMovementSlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lyric movement distance" /><TextBlock Grid.Row="4" Text="Movement speed" FontSize="12" /><TextBlock x:Name="LyricMovementSpeedValue" Grid.Row="4" Grid.Column="1" Classes="value" /><Slider x:Name="LyricMovementSpeedSlider" Grid.Row="5" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lyric movement speed" /><TextBlock Grid.Row="6" Text="Slide direction" FontSize="12" /><TextBlock x:Name="LyricMovementDirectionValue" Grid.Row="6" Grid.Column="1" Classes="value" /><Slider x:Name="LyricMovementDirectionSlider" Grid.Row="7" Grid.ColumnSpan="2" Minimum="0" Maximum="360" AutomationProperties.Name="Lyric slide direction" /></Grid><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto"><TextBlock Text="Entrance animation speed" FontSize="12" /><TextBlock x:Name="LyricAnimationValue" Grid.Column="1" Classes="value" /><Slider x:Name="LyricAnimationSlider" Grid.Row="1" Grid.ColumnSpan="2" Minimum="0" Maximum="100" AutomationProperties.Name="Lyric animation speed" /><TextBlock Grid.Row="2" Text="Animation intensity" FontSize="12" /><TextBlock x:Name="LyricAnimationIntensityValue" Grid.Row="2" Grid.Column="1" Classes="value" /><Slider x:Name="LyricAnimationIntensitySlider" Grid.Row="3" Grid.ColumnSpan="2" Minimum="0" Maximum="180" AutomationProperties.Name="Lyric animation intensity" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Lyrics source" Classes="eyebrow" /><TextBlock x:Name="LyricsStatus" Text="Automatic lookup starts when a song is detected; manual .lrc files remain supported." Classes="muted" FontSize="11" TextWrapping="Wrap" /><WrapPanel ItemSpacing="6" LineSpacing="6"><Button x:Name="FolderButton" Classes="quiet" Content="Choose folder" Padding="9,6" FontSize="11" /><Button x:Name="LinkButton" Classes="quiet" Content="Link .lrc" Padding="9,6" FontSize="11" /><Button x:Name="ClearFolderButton" Classes="quiet" Content="Clear folder" Padding="9,6" FontSize="11" /><Button x:Name="UnlinkButton" Classes="quiet" Content="Unlink .lrc" Padding="9,6" FontSize="11" /></WrapPanel><TextBlock x:Name="LyricsFolder" Classes="muted" FontSize="10" TextTrimming="CharacterEllipsis" /><Button x:Name="ResetLyricsButton" Classes="quiet" Content="Reset lyric defaults" HorizontalAlignment="Left" Padding="9,6" FontSize="11" /></StackPanel></Border>
+          </StackPanel></ScrollViewer></TabItem>
+
+          <TabItem Header="Performance &amp; Accessibility"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="17,16,17,20" Spacing="13">
+            <TextBlock Text="Performance &amp; Accessibility" Classes="section" /><TextBlock Text="Keep the desktop calm, readable, and safe while preserving the quality of the visual response." Classes="muted" FontSize="11" TextWrapping="Wrap" />
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Rendering quality" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto"><TextBlock Text="Fullscreen frame rate" FontSize="12" /><ComboBox Grid.Column="1" x:Name="RateChoice" Width="110" AutomationProperties.Name="Fullscreen frame rate"><ComboBoxItem>60 FPS</ComboBoxItem><ComboBoxItem>30 FPS</ComboBoxItem></ComboBox><TextBlock Grid.Row="1" Text="Lower frame rate reduces GPU use." Classes="muted" FontSize="10" Grid.ColumnSpan="2" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Motion and flashing safety" Classes="eyebrow" /><Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto"><TextBlock Text="Reduced motion" FontSize="12" /><ToggleSwitch x:Name="MotionSwitch" Grid.Column="1" AutomationProperties.Name="Reduced motion" /><TextBlock Grid.Row="1" Grid.ColumnSpan="2" Text="Settles animated layers and lowers movement amplitude." Classes="muted" FontSize="10" TextWrapping="Wrap" /><TextBlock Grid.Row="2" Text="Rapid flashing" FontSize="12" /><ToggleSwitch x:Name="RapidSwitch" Grid.Row="2" Grid.Column="1" AutomationProperties.Name="Rapid flashing" ToolTip.Tip="Opt into brief bright flashes and glitches on beats" /><TextBlock Grid.Row="3" Grid.ColumnSpan="2" Text="Off by default. Enable only if brief beat flashes are comfortable for you." Classes="muted" FontSize="10" TextWrapping="Wrap" /></Grid></StackPanel></Border>
+            <Border Classes="subcard" Padding="12"><StackPanel Spacing="9"><TextBlock Text="Overlay defaults" Classes="eyebrow" /><TextBlock Text="Effects and lyrics remain live-editable while the overlay is running. Changes that alter display topology, such as mode or monitor coverage, are applied safely by rebuilding only the display windows." Classes="muted" FontSize="10" TextWrapping="Wrap" /><Button x:Name="ResetOverlayButton" Classes="quiet" Content="Reset visual defaults" HorizontalAlignment="Left" Padding="9,6" FontSize="11" /></StackPanel></Border>
+          </StackPanel></ScrollViewer></TabItem>
+        </TabControl>
       </Border>
     </Grid>
 
-    <TextBlock x:Name="Notice" Grid.Row="2" IsVisible="False" Margin="0,9,0,0" Foreground="#F5BCAB"
-               FontSize="12" TextWrapping="Wrap" />
-
-    <Grid Grid.Row="3" Margin="0,14,0,0" ColumnDefinitions="*,Auto">
-      <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
-        <Border Classes="key"><TextBlock Text="Ctrl" /></Border><Border Classes="key"><TextBlock Text="Alt" /></Border>
-        <Border Classes="key"><TextBlock Text="M" /></Border>
-        <TextBlock Text="Toggle visuals" Classes="muted" VerticalAlignment="Center" FontSize="11" Margin="3,0,12,0" />
-        <Border Classes="key"><TextBlock Text="Ctrl" /></Border><Border Classes="key"><TextBlock Text="Alt" /></Border>
-        <Border Classes="key"><TextBlock Text="Esc" /></Border>
-        <TextBlock Text="Emergency exit" Classes="muted" VerticalAlignment="Center" FontSize="11" Margin="3,0,0,0" />
-      </StackPanel>
-      <TextBlock x:Name="FooterStatus" Grid.Column="1" VerticalAlignment="Center" Classes="eyebrow" Text="VISUALS OFF" />
-    </Grid>
+    <TextBlock x:Name="Notice" Grid.Row="2" IsVisible="False" Margin="0,9,0,0" Foreground="#F5BCAB" FontSize="12" TextWrapping="Wrap" />
+    <Grid Grid.Row="3" Margin="0,14,0,0" ColumnDefinitions="*,Auto"><StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center"><Border Classes="key"><TextBlock Text="Ctrl" /></Border><Border Classes="key"><TextBlock Text="Alt" /></Border><Border Classes="key"><TextBlock Text="M" /></Border><TextBlock Text="Toggle visuals" Classes="muted" VerticalAlignment="Center" FontSize="11" Margin="3,0,12,0" /><Border Classes="key"><TextBlock Text="Ctrl" /></Border><Border Classes="key"><TextBlock Text="Alt" /></Border><Border Classes="key"><TextBlock Text="Esc" /></Border><TextBlock Text="Emergency exit" Classes="muted" VerticalAlignment="Center" FontSize="11" Margin="3,0,0,0" /></StackPanel><TextBlock x:Name="FooterStatus" Grid.Column="1" VerticalAlignment="Center" Classes="eyebrow" Text="VISUALS OFF" /></Grid>
   </Grid>
 </Window>
-

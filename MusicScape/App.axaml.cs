@@ -31,7 +31,7 @@ internal sealed class DesktopController
     private readonly SystemAudio audio = new();
     private readonly NowPlaying nowPlaying = new();
     private readonly LyricsSource lyrics = new();
-    private readonly DesktopHotkeys hotkeys;
+    private DesktopHotkeys? hotkeys;
     private readonly List<VisualWindow> fullscreens = [];
     private readonly List<LayeredOverlay> overlays = [];
     private readonly DispatcherTimer monitor, overlayTick, save, screenChange;
@@ -48,17 +48,18 @@ internal sealed class DesktopController
         this.lifetime = lifetime;
         lifetime.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         settings = SettingsStore.Load();
-        window = new SettingsWindow(settings);
+        window = new SettingsWindow(settings, LivePreviewScene);
         lifetime.MainWindow = window;
         lifetime.Exit += OnExit;
         window.StartRequested += Toggle;
         window.PreviewRequested += () => Start(true);
         window.PreferencesChanged += Configure;
-        window.Opened += (_, _) => Update();
+        window.Opened += (_, _) =>
+        {
+            BindHotkeys();
+            Update();
+        };
         window.Screens.Changed += OnDisplaysChanged;
-
-        hotkeys = new DesktopHotkeys(window, Toggle, Exit);
-        window.ShowNotice(hotkeys.Conflict, persistent: true);
         if (!OperatingSystem.IsWindows())
             window.ShowNotice("This preview uses simulated music. Live desktop audio is available in the Windows build.", persistent: true);
 
@@ -105,7 +106,9 @@ internal sealed class DesktopController
     {
         var rebuild = value.Mode != settings.Mode || value.Coverage != settings.Coverage;
         var rescan = value.LyricsDirectory != settings.LyricsDirectory || value.LinkedLyrics != settings.LinkedLyrics;
+        var shortcutsChanged = value.ToggleShortcut != settings.ToggleShortcut || value.ExitShortcut != settings.ExitShortcut;
         settings = value;
+        if (shortcutsChanged) BindHotkeys();
         if (rescan) lyrics.Refresh();
         save.Stop();
         save.Start();
@@ -120,6 +123,15 @@ internal sealed class DesktopController
             overrideNotice = "Preferences could not be saved.";
             window.ShowNotice(overrideNotice);
         }
+    }
+
+    private void BindHotkeys()
+    {
+        if (!OperatingSystem.IsWindows() || window.TryGetPlatformHandle()?.Handle is not { } handle || handle == IntPtr.Zero)
+            return;
+        hotkeys?.Dispose();
+        hotkeys = new DesktopHotkeys(window, Toggle, Exit, settings);
+        window.ShowNotice(hotkeys.Conflict, persistent: true);
     }
 
     private void OnDisplaysChanged(object? sender, EventArgs e)
@@ -180,7 +192,13 @@ internal sealed class DesktopController
             active = true;
             overrideNotice = null;
             window.ShowNotice(null);
-            window.Hide();
+            // Keep settings available while visuals run. Layered overlays never activate or
+            // receive input, so the settings window can remain interactive above them.
+            // Fullscreen visuals stay topmost and intentionally cover the settings window,
+            // but the window remains open and is restored when fullscreen stops.
+            window.Topmost = settings.Mode == DisplayMode.Overlay && OperatingSystem.IsWindows();
+            window.Show();
+            if (settings.Mode == DisplayMode.Overlay && OperatingSystem.IsWindows()) window.Activate();
             if (!demo) audio.Enable(true);
             if (overlays.Count > 0) overlayTick.Start();
         }
@@ -195,6 +213,8 @@ internal sealed class DesktopController
     }
 
     private SceneInput CurrentScene() => new(settings, audio.Latest, demo ? null : track, demo ? null : lyrics.Sheet, demo);
+
+    private SceneInput LivePreviewScene() => new(settings, audio.Latest, track, lyrics.Sheet, false);
 
     private void DrawOverlays()
     {
@@ -233,7 +253,12 @@ internal sealed class DesktopController
     private void ShowSettings()
     {
         if (exiting) return;
-        if (active) Stop(reveal: false);
+        // Layered overlays are click-through and do not own activation, so the settings
+        // window can safely stay interactive above them. Fullscreen visuals retain the
+        // existing stop-before-settings behavior because they intentionally cover the UI.
+        if (active && (settings.Mode != DisplayMode.Overlay || !OperatingSystem.IsWindows()))
+            Stop(reveal: false);
+        window.Topmost = active && settings.Mode == DisplayMode.Overlay;
         window.Show();
         if (window.WindowState == WindowState.Minimized) window.WindowState = WindowState.Normal;
         window.Activate();
@@ -272,7 +297,7 @@ internal sealed class DesktopController
         screenChange.Stop();
         overlayTick.Stop();
         reopen?.Unregister(null);
-        hotkeys.Dispose();
+        hotkeys?.Dispose();
         tray.Dispose();
         audio.Dispose();
         nowPlaying.Dispose();

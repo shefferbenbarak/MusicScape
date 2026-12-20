@@ -20,4 +20,3 @@ license. The provider status is shown in Settings, and the app continues
 without lyrics when the service is unavailable or no synchronized result exists.
 
 Third-party license and attribution text is included in the Licenses folder.
-

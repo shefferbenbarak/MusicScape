@@ -57,4 +57,3 @@ Copy-Item -LiteralPath (Join-Path $destination "Licenses") -Destination $appRoot
 Write-Host "Built MusicScape.exe in $destination"
 Write-Host "Backed up previous App folder to $backup"
 Write-Host "Deployed verified build to $appRoot"
-

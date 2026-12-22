@@ -58,7 +58,7 @@ internal sealed class SceneMotion
     private VibeStyle requestedVibe = VibeStyle.Cinematic;
     private float vibeBlend = 6;
 
-    public SceneFrame Advance(double delta, Settings settings, AudioFrame input, Track? track, bool demo, bool preview, float variant)
+    public SceneFrame Advance(double delta, Settings settings, AudioFrame input, Track? track, bool demo, float variant)
     {
         delta = Math.Clamp(delta, 0, .10);
         elapsed += delta;
@@ -91,7 +91,7 @@ internal sealed class SceneMotion
         if (activeVibe != requestedVibe && sinceVibe > .72)
         {
             activeVibe = requestedVibe;
-            if (settings.Style == SceneStyle.Automatic && !preview)
+            if (settings.Style == SceneStyle.Automatic)
                 SetScene(SceneFor(activeVibe, fingerprint), (seed + .071f + (int)activeVibe * .013f) % 1);
             sinceTransition = 0;
         }
@@ -129,7 +129,7 @@ internal sealed class SceneMotion
         if (valid && input.Transition != section)
         {
             if (input.Transition > section) TriggerLightning(input, settings, transition: true);
-            if (input.Transition > section && sinceTransition > 9 && settings.Style == SceneStyle.Automatic && !preview)
+            if (input.Transition > section && sinceTransition > 9 && settings.Style == SceneStyle.Automatic)
             {
                 var shift = SceneFor(activeVibe, fingerprint);
                 if (shift == scene) shift = (scene + 1 + (int)(fingerprint % 2)) % 4;
@@ -140,8 +140,6 @@ internal sealed class SceneMotion
         }
         if (settings.Style != SceneStyle.Automatic && scene != (int)settings.Style - 1)
             SetScene((int)settings.Style - 1, seed);
-        else if (preview && settings.Style == SceneStyle.Automatic && scene != 0)
-            SetScene(0, .31f);
 
         var mood = input.Brightness > .43 ? 1 : 0;
         var vibeColor = VibeColor(activeVibe);

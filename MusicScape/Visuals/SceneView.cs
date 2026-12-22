@@ -48,6 +48,7 @@ internal sealed class SceneView : Control
     private LyricSheet? formattedLyrics, formattedLyricsSource;
     private int formattedMaxWords;
     private bool formattedSplit;
+    private string? lyricLayoutKey;
     private LyricCue? shownCue;
     private string? lyricPlacementKey;
     private int lyricPlacementSlot;
@@ -114,7 +115,7 @@ internal sealed class SceneView : Control
         queued = false;
         if (!animating) return;
         var elapsed = watch.Elapsed.TotalSeconds;
-        var maxRate = preview ? 30 : state.Settings.FramesPerSecond;
+        var maxRate = state.Settings.FramesPerSecond;
         if (IsEffectivelyVisible && elapsed - lastTick >= 1d / maxRate - .002)
         {
             Step();
@@ -132,7 +133,7 @@ internal sealed class SceneView : Control
         {
             lyricPlacementKey = placementKey;
             lyricPlacementSlot = StableSlot(placementKey);
-            shownCue = null;
+            ResetLyricLayout();
         }
         var sourceLyrics = state.Demo ? DemoLyrics : state.Lyrics;
         if (!ReferenceEquals(sourceLyrics, formattedLyricsSource) || formattedMaxWords != state.Settings.MaxLyricWords ||
@@ -143,10 +144,27 @@ internal sealed class SceneView : Control
             formattedSplit = state.Settings.LimitLyricWords;
             formattedLyrics = sourceLyrics is null ? null : formattedSplit
                 ? sourceLyrics.WithPhraseLimit(formattedMaxWords) : sourceLyrics;
-            shownCue = null;
+            ResetLyricLayout();
         }
-        frame = motion.Advance(elapsed - lastTick, state.Settings, state.Audio, state.Track, state.Demo, preview, variant);
+        var layoutKey = $"{state.Settings.Mode}|{state.Settings.LyricFontScale:0.###}|"
+            + $"{state.Settings.LyricLineSpacing:0.###}|{state.Settings.TypographyIntensity:0.###}|"
+            + $"{state.Settings.LyricAlignment}|{state.Settings.MaxLyricLines}|{state.Settings.ProgressiveLyrics}";
+        if (layoutKey != lyricLayoutKey)
+        {
+            lyricLayoutKey = layoutKey;
+            ResetLyricLayout();
+        }
+        frame = motion.Advance(elapsed - lastTick, state.Settings, state.Audio, state.Track, state.Demo, variant);
         lastTick = elapsed;
+    }
+
+    private void ResetLyricLayout()
+    {
+        shownCue = null;
+        words = null;
+        wordsShadow = null;
+        wordsGlow = null;
+        progressiveLines = [];
     }
 
     public override void Render(DrawingContext context)

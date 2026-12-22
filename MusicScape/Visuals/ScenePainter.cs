@@ -14,7 +14,15 @@ internal static class ScenePainter
     public static void Render(SKCanvas canvas, float width, float height, SceneFrame frame, bool accelerated)
     {
         if (width < 2 || height < 2) return;
-        if (accelerated && Effect.Value is not null)
+        var hasBackgroundEffects = frame.WaveEffect || frame.AmbientGlowEffect || frame.NeonOutlineEffect
+            || frame.EnergyBurstEffect || frame.AuroraEffect || frame.LightningFractureEffect;
+        if (frame.Overlay && !hasBackgroundEffects)
+        {
+            // RenderTargetBitmap surfaces can retain their previous contents. Clear the
+            // surface explicitly so disabling every background effect removes it immediately.
+            canvas.Clear(SKColors.Transparent);
+        }
+        else if (accelerated && Effect.Value is not null)
             DrawBackground(canvas, width, height, frame);
         else if (width * height <= 152_000)
             SceneRasterPainter.Draw(canvas, width, height, frame);

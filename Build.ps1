@@ -13,8 +13,17 @@ $localAppRoot = Join-Path $sourceRoot "App"
 $appRoot = if (Test-Path -LiteralPath $siblingAppRoot) { $siblingAppRoot } elseif (Test-Path -LiteralPath $localAppRoot) { $localAppRoot } else { $null }
 $backupRoot = if ($null -ne $appRoot) { Join-Path (Split-Path $appRoot -Parent) "Backups" } else { $null }
 
-$running = Get-Process -Name "MusicScape" -ErrorAction SilentlyContinue
-if ($null -ne $running) {
+$expectedExe = if ($null -ne $appRoot) {
+    [IO.Path]::GetFullPath((Join-Path $appRoot "MusicScape.exe"))
+} else { $null }
+$running = @(Get-Process -Name "MusicScape" -ErrorAction SilentlyContinue | Where-Object {
+    if ($null -eq $expectedExe) { return $true }
+    try {
+        $_.Path -and [StringComparer]::OrdinalIgnoreCase.Equals(
+            [IO.Path]::GetFullPath($_.Path), $expectedExe)
+    } catch { $false }
+})
+if ($running.Count -gt 0) {
     throw "MusicScape is running. Close it before building and deploying a new version."
 }
 
